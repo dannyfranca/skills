@@ -29,7 +29,7 @@ state = "running"   # running | ended
 
 1. Read the config and `run.toml`. A missing `run.toml` is a new run: create it. Write the id of this thread as `driver_thread`: in T3 Code, the capabilities tool gives it as `parentThreadId`. Give this thread the driver name, as the Name part of `HARNESS.md` says.
 2. For each session with `state = "running"`, ask the harness for its state. Wait for those that still run. For each of the others, do the part [When a session ends](#when-a-session-ends).
-3. When there is no wave, or the newest wave has a `signed-off` file, go to [Next wave](#next-wave). In all other cases, go to [The loop](#the-loop).
+3. When there is no wave, go to [Next wave](#next-wave). In all other cases, go to [The loop](#the-loop).
 
 ## Next wave
 
@@ -69,12 +69,7 @@ Say "launch" to start one 🔨 session for each epic, or build by hand and run `
 
 The implement skill is the one of the tracker: `implement-issues-github` or `implement-tickets-local`.
 
-When the user says launch, launch one `build` session for each open epic, with the `implementation` model and effort. Its target is the epic number. Its brief:
-
-```
-/<implement skill> #<n>
-When the epic is closed or blocked, send "build #<n> ended" to <driver_thread> with the thread send tool.
-```
+When the user says launch, launch one `build` session for each open epic, with the `implementation` model and effort.
 
 Keep at most `max_parallel_sessions` sessions running. At that number, wait for the next session to end, and then take the pass again. A session that waits for the user is still running, as [When a session ends](#when-a-session-ends) says.
 

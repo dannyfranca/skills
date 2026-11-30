@@ -1,7 +1,5 @@
 # Harness
 
-How to launch a session, how to name it, how to archive it, and how a session wakes the driver.
-
 ## Session
 
 A **session** has a fresh context window and all the capabilities of a session that the user starts by hand. It can start subagents: the reports and the videos depend on this.
@@ -22,7 +20,7 @@ In a harness that is not T3 Code, find first whether a subagent can start its ow
 
 ## Wake
 
-A work session can run for an hour, and an `ask` or a `review` session waits for the user for hours or for days. The driver must spend no turn in that time. Thus the driver ends its turn, and each session wakes it.
+A work session can run for an hour, and an `ask`, a `review`, or a `build` session waits for the user for hours or for days. The driver must spend no turn in that time. Thus the driver ends its turn, and each session wakes it.
 
 | Harness | The driver, when it waits | Wake step |
 | --- | --- | --- |
@@ -58,3 +56,10 @@ Last step: <the wake step of the harness, when it has one>
 ```
 
 The target is the node name for `plan`, the wave number and the node name for `spec`, the ticket id or URL for `decide`, `research`, `proto`, and `task`, and the wave number for `ask` and `review`. The driver has no role word: `/navigator <atlas path>`.
+
+A `build` session runs the implement skill. Its target is the epic number:
+
+```
+/<implement skill> #<n>
+When the epic is closed or blocked, send "build #<n> ended" to <driver_thread> with the thread send tool.
+```
