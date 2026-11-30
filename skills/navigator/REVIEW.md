@@ -17,6 +17,6 @@ The wave directory tells the mode. With no `report.html`, this is the **first re
    | State | Action |
    | --- | --- |
    | A correction was applied in this session | Tell the user that a delta review follows, and end the session. The driver runs the corrections. |
-   | No correction was applied, and the user signs off | Remove `navigator:unseen` from each ticket of the wave. For each node, publish `spec.md` as `to-spec` says, and publish `split.md` with the ticket skill of the tracker (`to-tickets-gh` or `to-tickets-local`) from its publish step: this review replaced its quiz. Then write the file `signed-off` in the wave directory, with one line for each node: its name, and the links of its spec and its tickets. |
+   | No correction was applied, and the user signs off | Remove `navigator:unseen` from each ticket of the wave. For each node, publish `spec.md` as `to-spec` says, and publish `split.md` with the ticket skill of the tracker (`to-tickets-gh` or `to-tickets-local`) from its publish step: this review replaced its quiz. Close the map of each node, with the comment `Planned. Build: <epic link>`. Then write the file `signed-off` in the wave directory, with one line for each node: its name, and the links of its spec and its tickets. |
 
    In the two states, do the wake step, as the last step: the user must not have to do it.
