@@ -11,8 +11,7 @@ The wave directory tells the mode. With no `report.html`, this is the **first re
 5. **Take the verdict** in the same message: ask the user to keep all, or to give the number of each card to change. `Keep all` with no question signs the wave off. **Quiz only on request**: when the user asks for it, give one flagged decision for each message, ask a question that the user can answer only when they understand the trade-off of the decision, correct a wrong answer from the ticket, then ask for the verdict: keep or change.
 6. **Answer the questions and the nitpicks of the user** on all other parts: the other decisions, the split, the prototypes. Answer from the tickets.
 7. **Apply the corrections when the user says that the review is finished.** Until then, note each correction and continue the review. Apply each one as the Change part of [`DECIDE.md`](DECIDE.md) says. A correction of the split is a decision too: record it on a new closed ticket of the map with `Decided by: user`, and delete `spec.md` and `split.md` of that node, so that the next split keeps the correction. A correction of the atlas that no ticket holds is a decision too: record it on a new `wayfinder:grilling` ticket of the map of a node that it changes, with `Decided by: user`, and give that ticket the label `navigator:shape` as `DECIDE.md` says.
-8. **Offer principles.** A correction is an answer that only the user had, and a principle gives that answer to each later session. For each correction, write the preference behind it as one line, and ask the user to approve it. Add each approved line to `docs/agents/principles.md` when it is about the product, and to `~/.agents/principles.md` when it is about how the user works.
-9. **Close the session.**
+8. **Close the session.**
 
    | State | Action |
    | --- | --- |

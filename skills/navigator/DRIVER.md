@@ -69,7 +69,14 @@ Say "launch" to start one 🔨 session for each epic, or build by hand and run `
 
 The implement skill is the one of the tracker: `implement-issues-github` or `implement-tickets-local`.
 
-When the user says launch, launch one `build` session for each open epic, with the `implementation` model and effort.
+When the user says launch, launch one `build` session for each open epic, with the `implementation` model and effort. Name it and brief it with this template:
+
+```
+Name: 🔨 #<n> | <initiative name> | <node>
+Brief:
+/<implement skill> #<n>
+When the epic is closed or blocked, send "build #<n> ended" to <driver_thread> with the thread send tool.
+```
 
 Keep at most `max_parallel_sessions` sessions running. At that number, wait for the next session to end, and then take the pass again. A session that waits for the user is still running, as [When a session ends](#when-a-session-ends) says.
 
