@@ -27,10 +27,10 @@ If an explicit leaf is blocked outside the selection, show the required expansio
    - remove `ready-for-agent`
    - Continue when GitHub reflects all three changes.
 4. Dispatch one worker per selected leaf. The worker derives a short kebab-case feature slug from its title. Use `/worktrees` with task slug and branch `issue-<leaf-number>-<feature-slug>`. Continue when the hydrated worktree is on that branch.
-5. Implement it using `/implement`
+5. Implement it test-first with `/tdd` at the leaf's `Seams` and at each seam the work exposes. Derive seams from the acceptance criteria when the leaf has none. The leaf's approval confirms its seams; you confirm the seams you derive or add. Run typecheck and single test files often, and the tests of every changed area at the end.
 6. Run `/multi-shot-review`. Continue until the review is quiet.
 7. Commit and push the branch with `/micro-commits`.
-8. Open a `ready-for-review` PR whose body contains `Closes #<leaf-number>`. Continue when the commit, remote branch, and PR exist.
+8. Open a `ready-for-review` PR whose body contains `Closes #<leaf-number>` and lists the seams that step 5 derived or added. Continue when the commit, remote branch, and PR exist.
 9. Merge the PR at the first allowed point, unattended through required checks. Rebase onto the default branch when the PR conflicts. Continue when GitHub shows the PR merged and its issue closed.
    - Exception: when the repository agent guide (`AGENTS.md`, `CLAUDE.md`, or the files they link) requires a person to approve PRs for an area that the PR changes, add the `needs-human-review` label, do not merge, and keep the leaf `in-progress`. Report the PR as waiting for review. Continue when the label is on the PR.
 10. From the main checkout, run `git worktree remove` without `--force` and delete the local branch. Leave a refused worktree to `worktree-janitor`. Continue when `git worktree list` omits it, or Git refused.
