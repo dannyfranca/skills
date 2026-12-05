@@ -38,7 +38,6 @@ Each thread name has the same shape, so that the user can tell navigator threads
 ```
 🧭 <initiative name> | <role> | <ticket name or node name>
 🧭 <initiative name> | DRIVER
-🔨 #<n> | <initiative name> | <node>
 ```
 
 The role is the role name from `SKILL.md`. `ask` and `review` use `wave <n>` as the last part, and `replan` has no last part.
@@ -57,9 +56,4 @@ Last step: <the wake step of the harness, when it has one>
 
 The target is the node name for `plan`, the wave number and the node name for `spec`, the ticket id or URL for `decide`, `research`, `proto`, and `task`, and the wave number for `ask` and `review`. The driver has no role word: `/navigator <atlas path>`.
 
-A `build` session runs the implement skill. Its target is the epic number:
-
-```
-/<implement skill> #<n>
-When the epic is closed or blocked, send "build #<n> ended" to <driver_thread> with the thread send tool.
-```
+A `build` session takes its name and its brief from `DRIVER.md`.
