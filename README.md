@@ -22,6 +22,7 @@ npx skills add dannyfranca/skills --skill multi-shot-review
 - `atlas` — Chart a big initiative as a graph of nodes, each planned and built alone.
 - `browser` — Browser guidance for agents.
 - `chat-wizard` — Walk the user through steps only they can do, in the chat.
+- `crash-course` — Chart the shortest course from what you know to a goal, as short videos and cards.
 - `explainer-video` — Make a narrated 3Blue1Brown-style explainer video.
 - `google-calendar` — Manage Google Calendar events, calendars, sharing, and Google Tasks.
 - `graceful-pause` — Pause agents without wasting tokens; in-flight multi-shot reviews finish.
