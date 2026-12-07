@@ -4,6 +4,8 @@
 #   render.sh final VIDEO_DIR SLUG               1080p60 video, loudness-normalised, with chapters,
 #                                                at $EXPLAINER_VIDEOS/<YYYYMMDD-HHMM>-SLUG.mp4
 #                                                EXPLAINER_CHAPTERS_FILE=on also writes a YouTube chapter list next to it
+#   render.sh still VIDEO_DIR SLUG               1080p image of the last frame of the one scene,
+#                                                at $EXPLAINER_VIDEOS/<YYYYMMDD-HHMM>-SLUG.png
 set -euo pipefail
 
 SCRIPTS="$(dirname "$(readlink -f "$0")")"
@@ -16,7 +18,7 @@ export PYTHONPATH="$SCRIPTS${PYTHONPATH:+:$PYTHONPATH}"
 half=$(( $(nproc) / 2 ))
 JOBS="${JOBS:-$(( half < 1 ? 1 : half > 8 ? 8 : half ))}"
 
-mode="${1:?usage: render.sh preview|final VIDEO_DIR ...}"
+mode="${1:?usage: render.sh preview|final|still VIDEO_DIR ...}"
 VIDEO_DIR="$(readlink -f "${2:?missing VIDEO_DIR}")"
 shift 2
 cd "$VIDEO_DIR"
@@ -131,8 +133,26 @@ print(j["input_i"], j["input_tp"], j["input_lra"], j["input_thresh"], j["target_
   cat build/join/youtube.txt
 }
 
+still() {
+  local out="$VIDEOS/$(date +%Y%m%d-%H%M)-${1:?missing SLUG}.png"
+  mkdir -p "$VIDEOS"
+  mapfile -t files < <(scene_files)
+  if (( ${#files[@]} != 1 )); then
+    echo "still needs one scene file, found ${#files[@]}" >&2; exit 2
+  fi
+  local root="$VIDEO_DIR/build/still"
+  rm -rf "$root"
+  mkdir -p "$root"
+  if ! "$MANIM" -qh -s --disable_caching --media_dir "$root" "${files[0]}" -a >"$root.log" 2>&1; then
+    echo "FAILED: see $root.log" >&2; exit 1
+  fi
+  cp "$(find "$root/images" -name '*.png' | head -n 1)" "$out"
+  echo "image: $out"
+}
+
 case "$mode" in
   preview) preview "$@" ;;
   final) final "$@" ;;
+  still) still "$@" ;;
   *) echo "unknown mode: $mode" >&2; exit 2 ;;
 esac

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Crash Course"
+  short_description: "Chart the shortest course from what you know to a goal"
+policy:
+  allow_implicit_invocation: false

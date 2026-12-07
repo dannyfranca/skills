@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Goal name · Crash course</title>
+<script>
+(()=>{
+  const key='crash-course-theme',root=document.documentElement,os=matchMedia('(prefers-color-scheme:dark)');
+  let choice=null;
+  try{choice=localStorage.getItem(key)}catch{}
+  const apply=()=>{root.dataset.choice=choice||'auto';root.dataset.theme=choice||(os.matches?'dark':'light')};
+  apply();
+  os.addEventListener('change',apply);
+  window.cycleTheme=()=>{
+    choice={auto:'light',light:'dark',dark:null}[root.dataset.choice];
+    try{choice?localStorage.setItem(key,choice):localStorage.removeItem(key)}catch{}
+    apply();
+  };
+})();
+</script>
+<style>
+:root{color-scheme:light;--ink:#16181D;--muted:#6B6F78;--line:#D9D4C7;--paper:#F4F1EA;--card:#FFFFFF;--soft:#FAF9F6;--tint:#ECE8DD;--shadow:#16181D;--on:#FFFFFF;--made:#2B50E0;--made-soft:#E7ECFD;--ok:#2F9E44;--ok-soft:#E6F4EA;--fog:#868E96;--fog-soft:#E9ECEF;--bar:0px}
+:root[data-theme=dark]{color-scheme:dark;--ink:#ECE9E1;--muted:#9BA0AA;--line:#3A3F4A;--paper:#131519;--card:#1C1F26;--soft:#181B21;--tint:#2A2E37;--shadow:#000000;--on:#131519;--made:#8098FF;--made-soft:#232B52;--ok:#51CF66;--ok-soft:#1F3D29;--fog:#868E96;--fog-soft:#2E333B}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--made);text-decoration:none;border-bottom:1px solid currentColor}
+a:hover{background:var(--made-soft)}
+code{font:.88em ui-monospace,"SF Mono",Menlo,Consolas,monospace;background:var(--tint);padding:0 3px}
+.page{display:grid;grid-template-columns:190px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.bar{display:none}
+.rail{position:sticky;top:0;height:100vh;padding:28px 0 24px 18px;display:flex;flex-direction:column;gap:4px;overflow:auto}
+.toc{display:flex;flex-direction:column;gap:4px}
+.toc a{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted);padding:3px 0;border:0;background:none}
+.toc a b{flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border:1.5px solid var(--ink);color:var(--ink);font-size:12px}
+.toc a:hover b,.toc a[aria-current] b{background:var(--ink);color:var(--paper)}
+.toc a[aria-current]{color:var(--ink);font-weight:700}
+.theme{all:unset;cursor:pointer;margin-top:auto;align-self:flex-start;display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:700;color:var(--ink);padding:3px 9px;border:1.5px solid var(--ink);background:var(--card)}
+.theme::before{content:"";width:10px;height:10px;border-radius:50%;border:1.5px solid var(--ink);background:linear-gradient(90deg,var(--ink) 50%,transparent 50%)}
+.theme:focus-visible,.menu:focus-visible{outline:2px solid var(--made);outline-offset:2px}
+main{padding:0 32px 80px;min-width:0}
+header{padding:34px 0 18px;border-bottom:3px solid var(--ink)}
+header .kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+h1,h2{font-family:Georgia,"Iowan Old Style","Palatino Linotype",serif;font-weight:700;letter-spacing:-.01em}
+h1{margin:4px 0 6px;font-size:40px;line-height:1.05}
+header .sub{font-size:17px;margin:0}
+.sec{padding:44px 0 26px;border-bottom:1px solid var(--line);scroll-margin-top:var(--bar)}
+.sec>h2{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 4px;font-size:30px}
+.sec>h2 .n{flex:none;display:inline-grid;place-items:center;width:40px;height:40px;background:var(--ink);color:var(--paper);font:700 18px system-ui,sans-serif}
+.lede{color:var(--muted);margin:0 0 16px;max-width:80ch;font-size:15px}
+.box{background:var(--card);border:1.5px solid var(--ink);box-shadow:5px 5px 0 var(--shadow);padding:16px 18px}
+.badge{display:inline-block;font:800 11px/1.6 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;padding:1px 8px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink)}
+.badge.made{border-color:var(--made);background:var(--made-soft);color:var(--made)}
+.badge.learned{border-color:var(--ok);background:var(--ok);color:var(--on)}
+.badge.todo{border-style:dashed;color:var(--muted);border-color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px;font-size:12px;color:var(--muted)}
+.row .label{text-transform:uppercase;letter-spacing:.1em;font-weight:700}
+.chip{display:inline-block;font-size:12px;padding:1px 8px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px}
+a.chip:hover{background:var(--made-soft)}
+.chip.anchor{border-color:var(--ok);background:var(--ok-soft)}
+video,.still{width:100%;max-height:600px;background:#111;display:block;border:3px solid var(--ink)}
+.still{object-fit:contain}
+.wait{display:grid;place-items:center;aspect-ratio:16/5;border:2px dashed var(--line);color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.1em}
+.notes,.checks{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:6px;max-width:90ch}
+.notes li{padding-left:12px;border-left:3px solid var(--made)}
+.notes b{font-weight:700}
+.checks li{display:flex;gap:10px;align-items:baseline}
+.checks li::before{content:"";flex:none;width:11px;height:11px;border:1.5px solid var(--ink);background:var(--card);transform:translateY(1px)}
+.checks li.yes::before{background:var(--ok);border-color:var(--ok)}
+.checks li.partly::before{background:linear-gradient(90deg,var(--ok) 50%,var(--card) 50%)}
+h3{margin:18px 0 0;font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+.fogs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.fogcard{border:1.5px dashed var(--fog);background:var(--fog-soft);padding:12px 14px}
+.fogcard b{display:block}
+.fogcard span{font-size:13px;color:var(--muted)}
+svg.graph{display:block;width:100%;height:auto;font:13px system-ui,sans-serif}
+svg.graph a{border:0}
+svg.graph text{fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+svg.graph .edge{fill:none;stroke:var(--ink);stroke-width:1.5}
+svg.graph .edge.fog{stroke:var(--fog);stroke-dasharray:5 5}
+svg.graph .anchor rect{fill:var(--ok-soft);stroke:var(--ok);stroke-width:1.5}
+svg.graph .todo rect{fill:var(--card);stroke:var(--ink);stroke-width:1.5}
+svg.graph .made rect{fill:var(--made-soft);stroke:var(--made);stroke-width:2}
+svg.graph .learned rect{fill:var(--ok);stroke:var(--ok);stroke-width:2}
+svg.graph .learned text{fill:var(--on);font-weight:700}
+svg.graph .fog rect{fill:var(--fog-soft);stroke:var(--fog);stroke-width:1.5;stroke-dasharray:5 5}
+svg.graph .goal rect{fill:var(--ink);stroke:var(--ink)}
+svg.graph .goal text{fill:var(--paper);font-weight:700}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin:12px 0 0;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;margin-right:5px;vertical-align:-1px;border:1.5px solid var(--ink);background:var(--card)}
+.legend .anchor{border-color:var(--ok);background:var(--ok-soft)}
+.legend .made{border-color:var(--made);background:var(--made-soft)}
+.legend .learned{border-color:var(--ok);background:var(--ok)}
+.legend .fog{border-color:var(--fog);background:var(--fog-soft);border-style:dashed}
+@media (max-width:980px){
+:root{--bar:46px}
+.bar{display:flex;position:sticky;top:0;z-index:6;height:var(--bar);padding:0 16px;background:var(--paper);border-bottom:1.5px solid var(--ink)}
+.menu{all:unset;cursor:pointer;flex:1;min-width:0;display:flex;gap:10px;align-items:center;font-size:13px;font-weight:700}
+.menu i{flex:none;width:18px;height:12px;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);background:linear-gradient(var(--ink),var(--ink)) center/100% 2px no-repeat}
+.menu .here{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu::after{content:"▾";margin-left:auto;color:var(--muted)}
+.menu[aria-expanded=true]::after{content:"▴"}
+.page{grid-template-columns:1fr}
+.rail{display:none;position:fixed;top:var(--bar);left:0;right:0;z-index:5;height:auto;max-height:calc(100dvh - var(--bar));gap:14px;padding:10px 16px 16px;background:var(--paper);border-bottom:3px solid var(--ink);box-shadow:0 12px 24px rgb(0 0 0/.25)}
+.rail.open{display:flex}
+.toc{gap:0}
+.toc a{font-size:15px;padding:9px 0;border-bottom:1px solid var(--line)}
+.toc a b{width:26px;height:26px}
+.theme{margin-top:0;font-size:13px;padding:6px 12px}
+main{padding:0 16px 60px}
+header{padding-top:22px}
+h1{font-size:28px}
+.sec{padding-top:30px}
+.sec>h2{font-size:23px;gap:10px}
+.sec>h2 .n{width:32px;height:32px;font-size:15px}
+.box{overflow-x:auto}
+svg.graph{min-width:520px}
+}
+</style></head>
+<body>
+<div class="bar"><button class="menu" type="button" aria-expanded="false" aria-controls="rail"><i aria-hidden="true"></i><span class="here">Sections</span></button></div>
+<div class="page"><nav class="rail" id="rail" aria-label="Sections"><div class="toc"></div><button class="theme" type="button" aria-label="Change the theme"></button></nav><main>
+<!-- content -->
+<header><div class="kicker">Crash course · 3 lessons · 1 learned</div>
+<h1>The goal in one line.</h1>
+<p class="sub">Watch in order. Then say which lessons are complete.</p></header>
+
+<section class="sec" id="course" data-nav="The course"><h2><span class="n">◆</span>The course</h2>
+<p class="lede">From what you know, at the top, to the goal, at the bottom.</p>
+<div class="box"><svg class="graph" viewBox="0 0 720 364" role="img" aria-label="The course as a graph">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="var(--ink)"/></marker></defs>
+<path class="edge" d="M180 56V104" marker-end="url(#arrow)"/>
+<path class="edge" d="M460 56V104" marker-end="url(#arrow)"/>
+<path class="edge" d="M180 148C180 180 320 170 320 204" marker-end="url(#arrow)"/>
+<path class="edge" d="M460 148C460 180 320 170 320 204" marker-end="url(#arrow)"/>
+<path class="edge" d="M320 248V304" marker-end="url(#arrow)"/>
+<path class="edge fog" d="M420 226H520"/>
+<g class="anchor"><rect x="80" y="12" width="200" height="44" rx="22"/><text x="180" y="34">Anchor that you hold</text></g>
+<g class="anchor"><rect x="360" y="12" width="200" height="44" rx="22"/><text x="460" y="34">Anchor from another field</text></g>
+<a href="#l1"><g class="learned"><rect x="80" y="104" width="200" height="44"/><text x="180" y="126">1 · First lesson</text></g></a>
+<a href="#l2"><g class="made"><rect x="360" y="104" width="200" height="44"/><text x="460" y="126">2 · Second lesson</text></g></a>
+<a href="#l3"><g class="todo"><rect x="220" y="204" width="200" height="44"/><text x="320" y="226">3 · Third lesson</text></g></a>
+<a href="#fog"><g class="fog"><rect x="520" y="204" width="180" height="44"/><text x="610" y="226">Fog patch</text></g></a>
+<a href="#goal"><g class="goal"><rect x="200" y="304" width="240" height="48"/><text x="320" y="328">The goal</text></g></a>
+</svg>
+<div class="legend"><span><i class="anchor"></i>Anchor</span><span><i></i>To make</span><span><i class="made"></i>Made</span><span><i class="learned"></i>Learned</span><span><i class="fog"></i>Fog</span></div></div>
+</section>
+
+<section class="sec" id="l1" data-nav="First lesson"><h2><span class="n">1</span>First lesson <span class="badge learned">Learned</span> <span class="badge">Video · 3 min</span></h2>
+<p class="lede">The one concept of the lesson, in one line.</p>
+<div class="row"><span class="label">Builds on</span><span class="chip anchor">Anchor that you hold</span></div>
+<video controls preload="metadata" src="videos/20261207-1412-first-lesson.mp4">Your browser cannot play <code>videos/20261207-1412-first-lesson.mp4</code>.</video>
+<h3>After this lesson</h3>
+<ul class="checks"><li class="yes">A check that this lesson gives, in one sentence.</li><li class="yes">A second check.</li></ul>
+</section>
+
+<section class="sec" id="l2" data-nav="Second lesson"><h2><span class="n">2</span>Second lesson <span class="badge made">Made</span> <span class="badge">Card</span></h2>
+<p class="lede">The one concept of the lesson, in one line.</p>
+<div class="row"><span class="label">Builds on</span><span class="chip anchor">Anchor from another field</span></div>
+<img class="still" src="cards/20261207-1415-second-lesson.png" alt="The diagram of the second lesson">
+<ul class="notes"><li><b>Label of the diagram</b>: what it does, in one line.</li><li><b>Second label</b>: what it does, in one line.</li></ul>
+<h3>After this lesson</h3>
+<ul class="checks"><li>A check that this lesson gives, in one sentence.</li></ul>
+</section>
+
+<section class="sec" id="l3" data-nav="Third lesson"><h2><span class="n">3</span>Third lesson <span class="badge todo">To make</span> <span class="badge">Video</span></h2>
+<p class="lede">The one concept of the lesson, in one line.</p>
+<div class="row"><span class="label">Builds on</span><a class="chip" href="#l1">1 · First lesson</a><a class="chip" href="#l2">2 · Second lesson</a></div>
+<div class="wait">Not made yet</div>
+<h3>After this lesson</h3>
+<ul class="checks"><li>A check that this lesson gives, in one sentence.</li><li class="partly">A check that you answered with partly.</li></ul>
+</section>
+
+<section class="sec" id="goal" data-nav="Goal checks"><h2><span class="n">✓</span>Goal checks</h2>
+<p class="lede">Answer each question in one line, in the chat, when the lessons are complete.</p>
+<ul class="checks"><li>The first goal check, as a question?</li><li>The second goal check, as a question?</li></ul>
+</section>
+
+<section class="sec" id="fog" data-nav="Fog"><h2><span class="n">~</span>Fog</h2>
+<p class="lede">Charted, not made. Ask for a patch to open it.</p>
+<div class="fogs"><div class="fogcard"><b>Fog patch</b><span>The area in one line. What opens it.</span></div></div>
+</section>
+<!-- /content -->
+</main></div>
+<script>
+(()=>{
+  const all=(sel,root=document)=>[...root.querySelectorAll(sel)];
+  const rail=document.getElementById('rail'),toc=rail.querySelector('.toc'),menu=document.querySelector('.menu'),here=menu.querySelector('.here'),theme=rail.querySelector('.theme');
+  const sections=all('main section.sec');
+  const label=s=>s.dataset.nav||s.querySelector('h2').textContent.trim();
+  const links=sections.map((s,i)=>{
+    s.id||=`s${i+1}`;
+    const a=document.createElement('a'),b=document.createElement('b');
+    a.href=`#${s.id}`;
+    b.textContent=s.querySelector('h2 .n')?.textContent||i+1;
+    a.append(b,label(s));
+    toc.append(a);
+    return a;
+  });
+  const setOpen=open=>{rail.classList.toggle('open',open);menu.setAttribute('aria-expanded',open)};
+  menu.addEventListener('click',()=>setOpen(!rail.classList.contains('open')));
+  toc.addEventListener('click',()=>setOpen(false));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')setOpen(false)});
+  document.addEventListener('click',e=>{if(!e.target.closest('.rail,.bar'))setOpen(false)});
+  let queued=false;
+  const spy=()=>{
+    queued=false;
+    const line=innerHeight*.3;
+    let current=-1;
+    sections.forEach((s,i)=>{if(s.getBoundingClientRect().top<=line)current=i});
+    links.forEach((a,i)=>i===current?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
+    here.textContent=current<0?document.title:`${links[current].firstChild.textContent} · ${label(sections[current])}`;
+  };
+  addEventListener('scroll',()=>{if(!queued){queued=true;requestAnimationFrame(spy)}},{passive:true});
+  spy();
+  const showTheme=()=>{theme.textContent=`Theme: ${document.documentElement.dataset.choice}`};
+  theme.addEventListener('click',()=>{cycleTheme();showTheme()});
+  showTheme();
+  all('main a[href]').forEach(a=>{
+    if(a.getAttribute('href').startsWith('#'))return;
+    a.target='_blank';
+    a.rel='noopener';
+  });
+})();
+</script>
+</body></html>
