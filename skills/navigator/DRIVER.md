@@ -65,6 +65,7 @@ The **build list** is the first part of the message. The published spec of each 
 - [#<n> <epic title>](<epic URL>): <node> · `/<implement skill> #<n>`
 
 Say "launch" to start one 🔨 session for each epic, or build by hand and run `/navigator <atlas path>` after.
+Say "explain <node>" to ask questions in a separate thread.
 ```
 
 The implement skill is the one of the tracker: `implement-issues-github` or `implement-tickets-local`.
@@ -76,6 +77,14 @@ Name: 🔨 #<n> | <initiative name> | <node>
 Brief:
 /<implement skill> #<n>
 When the epic is closed or blocked, send "build #<n> ended" to <driver_thread> with the thread send tool.
+```
+
+When the user says "explain <node or ticket>", launch one session with the `thinking` model and effort. Do not add it to `run.toml`: it has no completion state and no wake step. Name it and brief it with this template:
+
+```
+Name: 💬 <initiative name> | explain | <node or ticket>
+Brief:
+Explain <node or ticket> of the initiative <initiative name> to the user. Read the atlas file, the map of the node with its tickets and ledger, the epic with its PRs if they exist, and the files of the node in <run directory>. Start with a short summary, then answer the questions of the user. Read only: when the user wants a change, tell them to say it to the driver.
 ```
 
 Keep at most `max_parallel_sessions` sessions running. At that number, wait for the next session to end, and then take the pass again. A session that waits for the user is still running, as [When a session ends](#when-a-session-ends) says.
