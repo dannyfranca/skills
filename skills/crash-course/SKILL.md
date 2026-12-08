@@ -1,6 +1,6 @@
 ---
 name: crash-course
-description: "Chart the shortest course from what you know to a goal, and make it as short videos and cards."
+description: "Chart the shortest course from what you know to a goal, and make it as short videos."
 disable-model-invocation: true
 ---
 
@@ -43,8 +43,8 @@ The course is `~/crash-course/<slug>/course.md`. Beside it: `research/`, `videos
 
 - **Anchor**: a check that the user holds and that a lesson builds on. An anchor can come from another field, when the user knows a mechanism of the same shape.
 - **Lesson**: one concept that the user does not hold. It builds on anchors and earlier lessons, and it gives checks. An **edge** from A to B means that B builds on a check that A gives.
-- **Medium**: `video` is the default. Use `card` when the concept fits one diagram and a few labels. A card is one still image in the style of `explainer-video`.
-- **Size**: the user prefers lessons of 2 to 5 minutes. A dense concept that a split would break stays one lesson.
+- **Medium**: each lesson is a `video`, also when the concept is small: a small concept makes a short video. A lesson is a `card` only when the user asks for a card for it. A card is one still image in the style of `explainer-video`.
+- **Size**: the user prefers lessons of 5 minutes or less. A dense concept that a split would break stays one lesson.
 - **Fog**: a part of the course that is charted and not made: an optional side branch, or an area whose lessons depend on how earlier lessons land. A request of the user opens a patch.
 
 The user watches and scans: all text for the user is labels and one-line bullets.
