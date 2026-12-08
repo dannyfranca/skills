@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 A **crash course** takes the user from what they know to a goal on the shortest way. It charts a **course**: a graph of **lessons** that starts at **anchors** in the knowledge of the user and ends at the goal. The target is understanding now. Long-term retention belongs to `/teach`.
 
-Call: `/crash-course <goal> [sources]` starts **New**. `/crash-course <course path> <request>` continues a course.
+Call: `/crash-course <goal> [sources] [fast]` starts **New**. `/crash-course <course path> <request>` continues a course. The word `fast` or `verify` in a call sets the **mode** of the course.
 
 ## Check
 
@@ -14,15 +14,28 @@ A **check** is one claim or mechanism in one sentence: "A LoRA adds a low-rank m
 
 Ask checks in rounds: a numbered list, one line each. The user answers each with `yes`, `no`, or `partly`.
 
-An **explain-back** is the strong form. Ask the check as a question. The user answers in one line. Then show the claim, and the user says if the two agree. Use it where a wrong `yes` costs most: on each anchor and on each goal check.
+An **explain-back** is the strong form. Ask the check as a question. The user answers in one line. Then show the claim, and the user says if the two agree. A check that passes is **verified**.
 
 ## Knowledge
 
-`~/.agents/knowledge/<domain>.md` holds what the user knows, one line for each check: `- <check> (<date>, <course slug>)`. A domain is a wide field (`machine-learning`, `finance`). List the directory before you add a domain. Read only the domains that the goal touches.
+`~/.agents/knowledge/<domain>.md` holds what the user knows, one line for each check: `- <check> (<date>, <course slug>)`, with `verified` as a third item when the check passed an explain-back. A domain is a wide field (`machine-learning`, `finance`). List the directory before you add a domain. Read only the domains that the goal touches.
 
-- Add a check when the user answers `yes` or passes its explain-back.
+- Add a check when the user answers `yes`. A `yes` on an entry that exists changes nothing.
+- When a check passes an explain-back, write its line again: the date of today, the slug of this course, and `verified`.
 - Knowledge fades. When the course builds on an entry, show it in the round with `yes` already set, so that the user can change it.
 - Delete an entry when the user changes it or is lost at it.
+
+## Mode
+
+A wrong `yes` on an anchor breaks each lesson above it. The mode says how much proof an anchor needs.
+
+- `verify` is the default. Each anchor needs an explain-back, unless its knowledge entry is `verified`.
+- `fast` trusts each `yes` on an anchor. It is for a field that the user knows well.
+
+Two rules apply in both modes:
+
+- Each goal check needs an explain-back.
+- When the user is lost at a lesson or fails one of its checks, each anchor of that lesson needs an explain-back, unless its entry is `verified` with the slug of this course.
 
 ## Course
 
@@ -38,6 +51,8 @@ The user watches and scans: all text for the user is labels and one-line bullets
 
 ````markdown
 # <Goal name>
+
+Mode: `verify` | `fast`
 
 ## Goal checks
 
@@ -81,7 +96,7 @@ flowchart TD
 
 1. **Research.** Facts come from subagents with a fresh context window: one that reads the sources, or one that calls the Skill tool with "research" when there are no sources. Each saves its report in `research/`. Done when you can write the goal as checks and name each concept between a newcomer and the goal.
 2. **Settle the goal.** Call the Skill tool with "grilling". Offer the goal checks: as many as the goal needs. Done when the user accepts them.
-3. **Find the anchors.** Go backward from each goal check: which checks does it need? Ask those in a round. A `yes` ends its branch. A `no` or a `partly` goes one level down, into the next round. Then do an explain-back on each `yes` that a lesson will build on; one that fails becomes a `no`. Done when each branch ends at an anchor that passed its explain-back.
+3. **Find the anchors.** Go backward from each goal check: which checks does it need? Ask those in a round. A `yes` ends its branch. A `no` or a `partly` goes one level down, into the next round. Then give each `yes` that a lesson will build on the proof that **Mode** names; an explain-back that fails becomes a `no`. Done when each branch ends at an anchor that the mode accepts.
 4. **Chart the course.** Each `no` and each `partly` belongs to a lesson. Write the course file. Done when a lesson gives each goal check, each lesson builds only on anchors and earlier lessons, and each term has one meaning.
 5. **Review the plan.** Build the page with no assets and open it for the user. The user can change a medium, turn a lesson into an anchor, split a lesson, or move a lesson into the fog. Done when the user accepts the course.
 6. **Make the lessons.** Start one subagent for each lesson, all in parallel, each with the lesson brief. Done when each lesson is `made` and has its asset.
@@ -122,7 +137,7 @@ Done when each goal check passed its explain-back, or the user stops.
 ### Re-plan
 
 1. **Name the target**: the lesson or the check that the user is lost at, the fog patch, or the change. Delete its entries from the knowledge.
-2. **Find the anchors** of the target, as in step 3 of New.
+2. **Find the anchors** of the target, as in step 3 of New. For a target that the user is lost at, use the lost rule of **Mode**.
 3. **Change the course**: add the lessons, the edges, and the terms. Done when the user accepts the changed lessons.
 4. **Make** the new lessons, and make the target lesson again. Each other lesson stays, unless the user names it.
 5. **Update the page.**
