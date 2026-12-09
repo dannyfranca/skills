@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Goal name · Crash course</title>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@videojs/cdn@10.8.0/video.js" integrity="sha384-fqTk03QTSHu7UJeDUFPV9j5E0lz9YD3bxRA3wJs9UXBf3fr00RZB/3NNY55NliFY" crossorigin="anonymous"></script>
 <script>
 (()=>{
   const key='crash-course-theme',root=document.documentElement,os=matchMedia('(prefers-color-scheme:dark)');
@@ -56,6 +57,8 @@ header .sub{font-size:17px;margin:0}
 a.chip:hover{background:var(--made-soft)}
 .chip.anchor{border-color:var(--ok);background:var(--ok-soft)}
 video,.still{width:100%;max-height:600px;background:#111;display:block;border:3px solid var(--ink)}
+main video-skin{--media-border-radius:0;--media-video-border-radius:0;display:block;background:#111;width:100%;aspect-ratio:16/9;max-height:600px;border:3px solid var(--ink)}
+video-skin video{border:0}
 .still{object-fit:contain}
 .wait{display:grid;place-items:center;aspect-ratio:16/5;border:2px dashed var(--line);color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.1em}
 .notes,.checks{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:6px;max-width:90ch}
@@ -213,6 +216,15 @@ svg.graph{min-width:520px}
   const showTheme=()=>{theme.textContent=`Theme: ${document.documentElement.dataset.choice}`};
   theme.addEventListener('click',()=>{cycleTheme();showTheme()});
   showTheme();
+  // Video.js loads from a CDN on top of the native player, so video still plays with the network off.
+  customElements.whenDefined('video-skin').then(()=>all('main video').forEach(v=>{
+    const player=document.createElement('video-player'),skin=document.createElement('video-skin');
+    v.replaceWith(player);
+    v.removeAttribute('controls');
+    v.setAttribute('playsinline','');
+    skin.append(v);
+    player.append(skin);
+  }));
   all('main a[href]').forEach(a=>{
     if(a.getAttribute('href').startsWith('#'))return;
     a.target='_blank';
