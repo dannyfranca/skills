@@ -27,10 +27,10 @@ Run `wayfinder` in its "Chart the map" mode, with these changes:
 4. **Each decision is a ticket**, also when the way is clear, because the ledger is on the tickets. A node with no fog gets a map with few tickets.
 5. A node with `New UI: yes` gets a UI `prototype` ticket first. That ticket blocks each ticket that decides the behaviour or the data behind that UI.
 6. Create the `research` tickets and leave them open. The driver starts them.
-7. When the map cannot keep the Outcome, the Done signal, the Needs, or the Gives of the node entry, create the map with that one question as its only ticket, take the question through `DECIDE.md`, and end the session. The ticket stays open for the user or for the re-plan, because only the re-plan can change the node entry. The driver launches this role again when the ticket has neither label.
+7. When the map cannot keep the Outcome, the Done signal, the Needs, or the Gives of the node entry, create the map with that one question as its only ticket, take the question through `DECIDE.md`, and end the session. The ticket stays open for the user, for a person, or for the re-plan, because only the re-plan can change the node entry. The driver launches this role again when no label holds the ticket.
 8. As the last act, add the label `navigator:charted` to the map.
 
-Complete when the map has the label `navigator:charted`, or when it has one ticket with the label `navigator:parked` or `navigator:shape`.
+Complete when the map has the label `navigator:charted`, or when it has one ticket with the label `navigator:parked`, `navigator:shape`, or `navigator:waiting`.
 
 ## decide, research, proto, task
 
@@ -48,9 +48,9 @@ Run `wayfinder` in its "Work through the map" mode for the ticket in the brief, 
 
 Create each new ticket with the label `navigator:draft`, and remove the label after its blocking edges exist. The driver starts no ticket that has it.
 
-A ticket can hold an answer from the user to an earlier memo. That answer is the decision: record it with `Decided by: user` and continue with the work that remains.
+A ticket can hold an answer from the user to an earlier memo, or from a person to a message draft. That answer is the decision: record it with `Decided by: user`, or with the person, and continue with the work that remains.
 
-Complete when the ticket is closed with its ledger record and the map is updated as `wayfinder` says, or when the ticket is open with the label `navigator:parked` or `navigator:shape`.
+Complete when the ticket is closed with its ledger record and the map is updated as `wayfinder` says, or when the ticket is open with the label `navigator:parked`, `navigator:shape`, or `navigator:waiting`.
 
 ## spec
 
@@ -59,6 +59,6 @@ Target: one wave number and one node whose map has no open ticket. Result: the d
 1. **Write `spec.md`.** Use the template of `to-spec`. The source is the Decisions so far of the map and, from each closed ticket, the heading and the `Answer` line of each ledger block. Read more of a ticket only when a decision is not clear from these. Done when each closed ticket of the map shows in the spec or in its Out of Scope.
 2. **Write `split.md`.** Follow steps 1 to 3 of `to-tickets` with the spec as the plan. Size each ticket as the project rule says. Use the ticket template of `to-tickets`, one section for each ticket, and add a `Size:` line with the estimate. Done when each Implementation Decision of the spec belongs to a ticket, and each ticket names its blockers.
 
-A question in either step goes through `DECIDE.md`. Record its decision on a new `wayfinder:grilling` ticket of the map, created with the label `navigator:draft`, and close that ticket, so that the ledger holds it. Remove the draft label when the ticket is closed, or when it gets the label `navigator:parked` or `navigator:shape`. A parked question, or a decision that changes the atlas, leaves that ticket open, and the node gets its spec after the ticket closes.
+A question in either step goes through `DECIDE.md`. Record its decision on a new `wayfinder:grilling` ticket of the map, created with the label `navigator:draft`, and close that ticket, so that the ledger holds it. Remove the draft label when the ticket is closed, or when it gets the label `navigator:parked`, `navigator:shape`, or `navigator:waiting`. A parked question, a question that waits for a person, or a decision that changes the atlas, leaves that ticket open, and the node gets its spec after the ticket closes.
 
-Complete when both files exist and the map has no open ticket, or when a ticket of the map is open with the label `navigator:parked` or `navigator:shape`.
+Complete when both files exist and the map has no open ticket, or when a ticket of the map is open with the label `navigator:parked`, `navigator:shape`, or `navigator:waiting`.

@@ -54,6 +54,6 @@ If the line above loaded no skill, read <absolute path of the navigator skill di
 Last step: <the wake step of the harness, when it has one>
 ```
 
-The target is the node name for `plan`, the wave number and the node name for `spec`, the ticket id or URL for `decide`, `research`, `proto`, and `task`, the wave number for `ask` and `review`, and nothing or `charter <node>` for `replan`. The driver has no role word: `/navigator <atlas path>`.
+The target is the node name for `plan`, the wave number and the node name for `spec`, the ticket id or URL for `decide`, `research`, `proto`, and `task`, the wave number for `ask` and `review`, the ticket id or URL for `answer`, and nothing or `charter <node>` for `replan`. The brief of `answer` has its `Answer` or `Assume` line before the last step. The driver has no role word: `/navigator <atlas path>`.
 
 A `build` session takes its name and its brief from `DRIVER.md`.

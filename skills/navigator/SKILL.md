@@ -19,6 +19,9 @@ Navigator adds no planning method. `atlas` charts the initiative as nodes, and `
 - **Driver**: the session that launches all other sessions. It makes no decision.
 - **Control**: who decides in a node: `navigator` or `user`. The `[control]` table of `run.toml` holds the value of each node. A node with no value takes the `Control` of the project rule.
 - **Live session**: a session that works with the user in its thread. A `plan`, `decide`, or `proto` session of a node with the control `user` is live.
+- **Person**: someone other than the user who decides a question of the initiative. The `## People` section of the atlas file lists each one. Navigator contacts no person: the user sends each message and brings each answer.
+- **Wait**: a question for a person. Its ticket has the label `navigator:waiting` and a message draft.
+- **Assumption**: the answer that the plan takes for a person until the person answers. Its ticket is closed and keeps the label `navigator:waiting`.
 - **Wake step**: the last line of the brief. It tells the driver that the session ended. When the brief has none, [`HARNESS.md`](HARNESS.md) gives it.
 
 ## The stops
@@ -43,7 +46,7 @@ In all other sessions, a question for the user becomes a parked decision.
 - **Map of a node**: the issue with the label `wayfinder:map` and the title `<initiative name>: <node name>`. The tickets of a wave are the child tickets of the maps of its nodes.
 - **Principles**: `docs/agents/principles.md` in the repo (what each plan for this product must respect) and `~/.agents/principles.md` (how the user works in all repos). A principle answers a question in the same way as an answer from the user.
 - **Config**: `~/.agents/navigator.toml`. A `.agents/navigator.toml` in the repo replaces it key by key. With no home file, copy [`assets/navigator.toml`](assets/navigator.toml) there, and ask the user for each `<model>` before the first launch. A key that is in neither file takes the value of `assets/navigator.toml`.
-- **Project rule**: the first section of `~/.agents/PROJECTS.md` whose `Match` covers the repo. It names the tracker, the ticket skill, the build skill, and the default control. [`SETUP.md`](SETUP.md) defines the section and writes it.
+- **Project rule**: the first section of `~/.agents/PROJECTS.md` whose `Match` covers the repo. It names the people, the tracker, the ticket skill, the build skill, and the default control. [`SETUP.md`](SETUP.md) defines the section and writes it.
 - **Tracker**: the tracker doc that the project rule names says how labels, blocking, and child issues work. Where the tracker has no labels, a `Labels:` line in the ticket holds them.
 
 **Run a skill** means: call the Skill tool with its name. When the tool does not offer the skill, read its `SKILL.md` in the skills directory and follow it.
@@ -57,11 +60,12 @@ In all other sessions, a question for the user becomes a parked decision.
 | `replan <atlas path>`, then nothing or `charter <node>` | `replan` | [`CHART.md`](CHART.md) |
 | `plan`, `decide`, `research`, `proto`, `task`, or `spec`, then `<atlas path> <target>` | The named role | [`WORK.md`](WORK.md) |
 | `ask <atlas path> <wave>` | `ask` | [`ASK.md`](ASK.md) |
+| `answer <atlas path> <ticket>` | `answer` | [`PEOPLE.md`](PEOPLE.md) |
 | `review <atlas path> <wave>` | `review` | [`REVIEW.md`](REVIEW.md) |
 | `shadow`, then no path or the directory of an earlier shadow run | `shadow` | [`SHADOW.md`](SHADOW.md) |
 | `status <atlas path>` | `status` | [`STATUS.md`](STATUS.md) |
 | `setup` | `setup` | [`SETUP.md`](SETUP.md) |
 
-Each session has one role and one target. Before the first step of the role, read the config, the project rule, the two principles files, and the Goal, Non-goals, and Charter of the atlas file. For a target that is a node or a ticket, read also the control of its node. The `chart` role writes the atlas file, so it reads only the config, the project rule, and the principles. The `driver` role and the `status` role read only the config and the project rule. When the `chart` role or the `driver` role finds no project rule, or a project rule that lacks an item of `SETUP.md`, it does `SETUP.md` first. The `shadow` role is not part of a run: it measures the tiers, and it reads only the config. The `setup` role is not part of a run: it reads only what its steps name.
+Each session has one role and one target. Before the first step of the role, read the config, the project rule, the two principles files, and the Goal, Non-goals, Charter, and People of the atlas file. For a target that is a node or a ticket, read also the control of its node. The `chart` role writes the atlas file, so it reads only the config, the project rule, and the principles. The `driver` role and the `status` role read only the config and the project rule. When the `chart` role or the `driver` role finds no project rule, or a project rule that lacks an item of `SETUP.md`, it does `SETUP.md` first. The `shadow` role is not part of a run: it measures the tiers, and it reads only the config. The `setup` role is not part of a run: it reads only what its steps name.
 
 When the context starts with a summary of earlier work, read again the file of the role and each file that it names. The driver also does its Start part again.

@@ -11,6 +11,7 @@ The driver launches sessions and waits for them. It reads the state of the run f
 ```toml
 atlas = "<absolute path of the atlas file>"
 driver_thread = "<thread id of this driver session, in a harness that has threads>"
+waits = ["<ticket id>"]   # each wait that the user knows of
 
 [control]
 "<node name>" = "user"   # user | navigator
@@ -44,7 +45,7 @@ live = true         # only in the entry of a live session
 
 ## The loop
 
-`SKILL.md` says which issue is the map of a node, and which tickets belong to the wave. A map is **charted** when it has the label `navigator:charted`. A ticket is **held** when it has the label `navigator:parked` (it waits for the user) or `navigator:shape` (it waits for the re-plan). A ticket **can start** when it is open, its map is charted, each ticket that blocks it is closed, and it is not held and has no `navigator:draft` label.
+`SKILL.md` says which issue is the map of a node, and which tickets belong to the wave. A map is **charted** when it has the label `navigator:charted`. A ticket is **held** when it has the label `navigator:parked` (it waits for the user) or `navigator:shape` (it waits for the re-plan), or when it is open with the label `navigator:waiting` (it waits for a person). A ticket **can start** when it is open, its map is charted, each ticket that blocks it is closed, and it is not held and has no `navigator:draft` label.
 
 Start each pass with the sessions. When a wake line started the turn, the session that sent it can be in its last turn: wait until its run stopped, as `HARNESS.md` says. Then ask the harness for the state of each session with `state = "running"`, and do the part [When a session ends](#when-a-session-ends) for each one whose run stopped. Thus the driver also finds a session that sent no wake line.
 
@@ -59,6 +60,7 @@ A row is true only for a target that no running session has. Then take the first
 | A ticket has the label `navigator:parked` | `ask` for the wave |
 | A node of the wave has no `split.md`, and its map is charted and has no open ticket | `spec` for each such node |
 | A live session is running | Wait for the next session to end |
+| An open ticket has the label `navigator:waiting` | Tell the user each such ticket, and stop: the user brings the answer, or gives an assumption. |
 | Each node of the wave has a `split.md`, and the wave has no `signed-off` file | `review` for the wave |
 | The wave has a `signed-off` file, and an epic of the wave is open | Give the user the **build list**, and stop. |
 | The wave has a `signed-off` file | Go to [Next wave](#next-wave). |
@@ -110,9 +112,17 @@ When the new value is `navigator` and the atlas file has no `## Charter` section
 
 After each `replan`, remove each `[control]` key that names no node of the atlas, and tell the user.
 
+## People
+
+After each session ends, find each ticket with the label `navigator:waiting` that `waits` in `run.toml` does not list. Add it to `waits`, and tell the user in one line: the ticket name with its link, and that its newest draft is a message to send.
+
+When the user gives the answer of a person ("answer <ticket>: <words>") or an assumption ("assume <ticket>: <words>"), launch `answer` for that ticket, with the line `Answer: <words>` or `Assume: <words>` in the brief. When the words do not tell which ticket, ask. Remove a ticket from `waits` when it does not have the label.
+
+When an `answer` session ends and its ticket has the label `navigator:parked`, the answer came after the sign-off of its wave: launch `ask` for that wave.
+
 ## When a session ends
 
-The harness says when the run of a session stopped, as `HARNESS.md` says. The time that a session runs says nothing: a session can run for an hour, so the driver never stops a session. A run that stopped has three causes: the session ended, it asks the user a question, or it failed. The completion state of the role tells them apart: the map is charted or one of its tickets is held (`plan`), the ticket is closed or held (`decide`, `research`, `proto`, `task`), `split.md` exists or a ticket of the map is held (`spec`), no ticket of the wave has the label that the session was launched for (`ask`, `replan`), the epic is closed (`build`), the wave has a `signed-off` file, or a ticket of the wave is open, or a node has no `split.md` (`review`).
+The harness says when the run of a session stopped, as `HARNESS.md` says. The time that a session runs says nothing: a session can run for an hour, so the driver never stops a session. A run that stopped has three causes: the session ended, it asks the user a question, or it failed. The completion state of the role tells them apart: the map is charted or one of its tickets is held (`plan`), the ticket is closed or held (`decide`, `research`, `proto`, `task`), `split.md` exists or a ticket of the map is held (`spec`), no ticket of the wave has the label that the session was launched for (`ask`, `replan`), the ticket does not have the label `navigator:waiting`, or it is closed after an `Assume` line (`answer`), the epic is closed (`build`), the wave has a `signed-off` file, or a ticket of the wave is open, or a node has no `split.md` (`review`).
 
 | Role | Completion state | The session | Do |
 | --- | --- | --- | --- |
