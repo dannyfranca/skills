@@ -19,6 +19,8 @@ Run `atlas` in its Chart mode, with these changes:
    - Which nodes need a new UI. A node needs one when its outcome is a screen or a flow that does not exist yet. A change to an existing screen does not count.
    - Which nodes other people build. Such a node is external: its entry has an `Owner` and the route `none`.
    - Which nodes end in a document (an RFC, a design doc, a decision record) and not in tickets.
+
+   When the research is complete, offer a course as the Course part of [`HARNESS.md`](HARNESS.md) says.
 3. **Step 3 always gives an atlas**, also for one node. The route of each node that is not external is `wayfinder`, so that each decision becomes a ticket.
 4. **Hold the node checkpoint after step 4.** Build the checkpoint view as [`REPORT.md`](REPORT.md) says and open it for the user. Each card shows the control of its node: at first the `Control` of the project rule. Merge, split, or change the nodes and their control as the user says, and build the view again after each change. When the first node gets the control `navigator` and the non-negotiables and the reserved decisions are not settled, settle them now. Done when the user approved each card.
 5. **Step 5 adds three parts to the atlas file**: a `## Charter` section and a `## People` section after Non-goals, and these fields in each node entry. Leave the `## Charter` section out when its two items are not settled, and the `## People` section when the initiative has no person.

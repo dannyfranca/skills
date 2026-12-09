@@ -9,7 +9,8 @@ Work in the repo root and change no code there. The `proto` and `task` roles cha
 A `plan`, `decide`, or `proto` session of a node with the control `user` is live: the user is in the thread, and the Control part of `DECIDE.md` applies.
 
 1. **Start with what the user has not seen**: each ticket that blocks the target, directly or through other tickets, and has the label `navigator:unseen`. Give its name with its link, and its gist in one line. When the user changes one, do the Change part of `DECIDE.md` for it.
-2. **Do the role with the user.** `plan` charts the map with the user, as `wayfinder` says. `decide` grills the user, as `grilling` says. `proto` builds with no question, then gives the link of each variant and asks for the verdict.
+2. **In a `plan` session, offer a course** before the first question, as the Course part of [`HARNESS.md`](HARNESS.md) says, when the research reports of the atlas hold topics of the node.
+3. **Do the role with the user.** `plan` charts the map with the user, as `wayfinder` says. `decide` grills the user, as `grilling` says. `proto` builds with no question, then gives the link of each variant and asks for the verdict.
 
 The completion state of the role does not change, and the wake step is still the last step.
 
