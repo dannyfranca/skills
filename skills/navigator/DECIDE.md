@@ -1,18 +1,23 @@
 # Decide
 
-How a session answers a question that `atlas`, `wayfinder`, `grilling`, or any other skill tells it to ask the user. Take each question through the four parts in order: precedent, tier, record, and (for a reserved decision) park. A fifth part, change, is for a decision that the user corrects after its ticket closed.
+How a session answers a question that `atlas`, `wayfinder`, `grilling`, or any other skill tells it to ask the user. Take each question through the five parts in order: precedent, people, tier, record, and (for a reserved decision) park. A sixth part, change, is for a decision that the user corrects after its ticket closed.
 
 ## Control
 
 The Tier part is for a node with the control `navigator`. In a node with the control `user`, the user decides each question, so no question has a tier:
 
 - **Precedent** answers as the Precedent part says. A live session tells the user each such answer in one line, and the user can replace it.
+- **A question that belongs to a person** goes through the People part, as in a node with the control `navigator`.
 - **A live session** asks the user each other question, with its recommendation from the principles and the charter. Record the answer with `Decided by: user`. The user saw each decision of the session, so the ticket gets no `navigator:unseen` label.
 - **A session that is not live** parks each other question, as the Park part says.
 
 ## Precedent
 
 A question that is already answered stays answered. Before you choose a tier, look for the answer in the principles, the charter, the ADRs and the glossary of the repo, and the closed tickets of each map in this repo (label `wayfinder:map`). When one of them answers the question, that answer is the decision: record it with `Decided by: precedent` and the link.
+
+## People
+
+A question belongs to a person when the `## People` section of the atlas file says that the person decides it, or when the user says so. Such a question has no tier: do the Wait part of [`PEOPLE.md`](PEOPLE.md). With no `## People` section and no such word from the user, no question belongs to a person.
 
 ## Tier
 
@@ -41,12 +46,12 @@ The record is the ledger. Post it as the resolution comment of the ticket, with 
 - **Answer**: <one or two lines>
 - **Why**: <one line>
 - **Rejected**: <option: reason; option: reason>
-- **Decided by**: user | session | precedent (<link>)
+- **Decided by**: user | session | precedent (<link>) | <person> | assumed (<person>)
 - **Kind**: shape | stakes | assumption | routine | plain (only with `Decided by: session`)
 - **Depends on**: <each ticket whose answer this one builds on, by name with its link> | none
 ```
 
-When you close a ticket that has a decision with `Decided by` other than `user`, add the label `navigator:unseen`. The wave review removes it. A ticket with this label holds a decision that the user has not seen.
+When you close a ticket that has a decision that the user has not seen, add the label `navigator:unseen`: each decision with `Decided by: session` or `precedent`, and each assumption that a session took with no word from the user. The answer of a person came through the user, so it is seen. The wave review removes the label. A ticket with this label holds a decision that the user has not seen.
 
 After the kickoff, only the re-plan writes the atlas file. A decision that changes it (the Goal, the Non-goals, a cross-node decision, or a node entry) waits for the re-plan on an open ticket with the label `navigator:shape`. Add the label together with the line `Remaining: none | <the work that the ticket needs after the re-plan>`: the re-plan applies the decision, and closes the ticket when the line says `none`. A session that decides adds the label after it did all other work of the ticket. A parked decision gets the label from the `ask` session, after the answer of the user.
 

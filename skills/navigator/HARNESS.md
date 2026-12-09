@@ -4,7 +4,7 @@
 
 A **session** has a fresh context window and all the capabilities of a session that the user starts by hand. It can start subagents: the reports and the videos depend on this.
 
-Launch each session with its model from the `[models]` table of the config and its reasoning effort from the `[effort]` table. State the two in each launch: a launch that leaves one out gets the default of the harness, and not the config value. In T3 Code, the effort is the model option `effort`: `options: [{"id": "effort", "value": "<effort>"}]`. Give the `proto` and `task` roles their own worktree. All other roles work in the repo root.
+Launch each session with its model from the `[models]` table of the config and its reasoning effort from the `[effort]` table. State the two in each launch: a launch that leaves one out gets the default of the harness, and not the config value. In T3 Code, the effort is the model option `effort`: `options: [{"id": "effort", "value": "<effort>"}]`. Give the `proto` and `task` roles their own worktree. All other roles work in the repo root. When the node entry has a `Repo` field, that repo is the repo of each session of the node.
 
 | Harness | A session is | Wait | Archive |
 | --- | --- | --- | --- |
@@ -54,6 +54,25 @@ If the line above loaded no skill, read <absolute path of the navigator skill di
 Last step: <the wake step of the harness, when it has one>
 ```
 
-The target is the node name for `plan`, the wave number and the node name for `spec`, the ticket id or URL for `decide`, `research`, `proto`, and `task`, the wave number for `ask` and `review`, and nothing or `charter <node>` for `replan`. The driver has no role word: `/navigator <atlas path>`.
+The target is the node name for `plan`, the wave number and the node name for `spec`, the ticket id or URL for `decide`, `research`, `proto`, and `task`, the wave number for `ask` and `review`, the ticket id or URL for `answer`, and nothing or `charter <node>` for `replan`. The brief of `answer` has its `Answer` or `Assume` line before the last step. The driver has no role word: `/navigator <atlas path>`.
 
 A `build` session takes its name and its brief from `DRIVER.md`.
+
+## Course
+
+A course is for the user only: it changes no file of the initiative. The `chart` role and a live `plan` session offer it in one line, only for topics that no file in `~/.agents/knowledge/` holds:
+
+```
+🎓 Topics under these decisions: <topic>, <topic>. Say "course <topic>", or continue.
+```
+
+No answer about the offer means no. Make no other offer in the session. Answer a short "explain <topic>" in the chat.
+
+On "course <topic>", launch one session with the `thinking` model and effort. It is not in `run.toml`, it has no wake step, and it takes no place of `max_live_sessions`.
+
+```
+Name: 🎓 <initiative name> | course | <topic>
+Brief:
+/crash-course <topic> <path of each research report that holds the topic>
+The user needs this topic to decide in the initiative at <atlas path>. When the user wants only an explanation, explain in the chat and build no course. Change no file of the initiative.
+```

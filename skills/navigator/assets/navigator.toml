@@ -6,7 +6,7 @@ memo_video_words = 200
 
 [models]
 driver = "<model>"
-# chart, replan, plan, decide, spec, ask, review, shadow
+# chart, replan, plan, decide, spec, ask, answer, review, shadow
 thinking = "<model>"
 # research, proto, task, and the subagents that build reports and videos
 execution = "<model>"
