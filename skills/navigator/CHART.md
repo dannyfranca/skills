@@ -12,10 +12,12 @@ Run `atlas` in its Chart mode, with these changes:
    - **Non-negotiables**: the constraints that no decision can break.
    - **Reserved decisions**: the decisions that the user keeps, in addition to the scope decisions that [`DECIDE.md`](DECIDE.md) reserves.
    - **Core domain model**: each term that decisions in two or more nodes will depend on. Write the terms to the glossary as `domain-modeling` says.
+
+   When the `Control` of the project rule is `user`, settle only the core domain model. The other two items wait until a node gets the control `navigator`.
 2. **Step 2 also asks which nodes need a new UI.** A node needs one when its outcome is a screen or a flow that does not exist yet. A change to an existing screen does not count.
 3. **Step 3 always gives an atlas**, also for one node. The route of each node is `wayfinder`, so that each decision becomes a ticket.
-4. **Hold the node checkpoint after step 4.** Build the checkpoint view as [`REPORT.md`](REPORT.md) says and open it for the user. Merge, split, or change the nodes as the user says, and build the view again after each change. Done when the user approved each card.
-5. **Step 5 adds two parts to the atlas file**: a `## Charter` section after Non-goals, and a `New UI` field in each node entry.
+4. **Hold the node checkpoint after step 4.** Build the checkpoint view as [`REPORT.md`](REPORT.md) says and open it for the user. Each card shows the control of its node: at first the `Control` of the project rule. Merge, split, or change the nodes and their control as the user says, and build the view again after each change. When the first node gets the control `navigator` and the other two items of the charter are not settled, settle them now. Done when the user approved each card.
+5. **Step 5 adds two parts to the atlas file**: a `## Charter` section after Non-goals, and a `New UI` field in each node entry. Leave the `## Charter` section out when its two items are not settled.
 
    ```markdown
    ## Charter
@@ -28,7 +30,7 @@ Run `atlas` in its Chart mode, with these changes:
    - **New UI**: yes | no
    ```
 6. **In place of step 6, start the run.**
-   1. Create the run directory, and move the checkpoint view into it.
+   1. Create the run directory, move the checkpoint view into it, and write `run.toml` there with only the `[control]` table of [`DRIVER.md`](DRIVER.md): one line for each node.
    2. Create the labels `navigator:unseen`, `navigator:parked`, `navigator:shape`, `navigator:draft`, and `navigator:charted` in the tracker.
    3. When `docs/agents/principles.md` does not exist, ask the user for the principles of this product, write them one line each, and commit the file.
    4. Launch the driver as [`HARNESS.md`](HARNESS.md) says. Tell the user the thread name of the driver, and end the session.
@@ -36,6 +38,8 @@ Run `atlas` in its Chart mode, with these changes:
 ## replan
 
 The driver launches this role after a build, and when a ticket has the label `navigator:shape`.
+
+**With the target `charter <node>`**, do only this: grill the user for the non-negotiables and the reserved decisions as step 1 of the chart role says, add the `## Charter` section to the atlas file, commit and push, and do the wake step.
 
 Run `atlas` in its Re-plan mode, with these changes:
 

@@ -1,4 +1,6 @@
 max_parallel_sessions = 4
+# The sessions that work with the user in a node with the control `user`. They take no place of max_parallel_sessions.
+max_live_sessions = 2
 # A memo that needs more words than this to explain unseen decisions gets an explainer video.
 memo_video_words = 200
 

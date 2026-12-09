@@ -12,6 +12,9 @@ The driver launches sessions and waits for them. It reads the state of the run f
 atlas = "<absolute path of the atlas file>"
 driver_thread = "<thread id of this driver session, in a harness that has threads>"
 
+[control]
+"<node name>" = "user"   # user | navigator
+
 [[wave]]
 n = 1
 nodes = ["<node name>"]
@@ -23,6 +26,7 @@ target = "<node name | ticket id | wave number>"   # the same target as in the b
 thread = "<thread id>"
 attempt = 1
 state = "running"   # running | ended
+live = true         # only in the entry of a live session
 ```
 
 ## Start
@@ -50,10 +54,11 @@ A row is true only for a target that no running session has. Then take the first
 | --- | --- |
 | A node of the wave has no charted map, and no ticket of its map is held | `plan` for each such node |
 | A ticket can start | One session for each such ticket: `decide` for `wayfinder:grilling`, `proto` for `wayfinder:prototype`, `research` and `task` for their types. Launch `proto` sessions first. |
-| A session is running | Wait for the next session to end |
-| A ticket has the label `navigator:shape` | `replan` |
+| A session that is not live is running | Wait for the next session to end |
+| A ticket has the label `navigator:shape`, and no live session is running | `replan` |
 | A ticket has the label `navigator:parked` | `ask` for the wave |
 | A node of the wave has no `split.md`, and its map is charted and has no open ticket | `spec` for each such node |
+| A live session is running | Wait for the next session to end |
 | Each node of the wave has a `split.md`, and the wave has no `signed-off` file | `review` for the wave |
 | The wave has a `signed-off` file, and an epic of the wave is open | Give the user the **build list**, and stop. |
 | The wave has a `signed-off` file | Go to [Next wave](#next-wave). |
@@ -87,11 +92,21 @@ Brief:
 Explain <node or ticket> of the initiative <initiative name> to the user. Read the atlas file, the map of the node with its tickets and ledger, the epic with its PRs if they exist, and the files of the node in <run directory>. Start with a short summary, then answer the questions of the user. Read only: when the user wants a change, tell them to say it to the driver.
 ```
 
-Keep at most `max_parallel_sessions` sessions running. At that number, wait for the next session to end, and then take the pass again. A session that waits for the user is still running, as [When a session ends](#when-a-session-ends) says.
+A `plan`, `decide`, or `proto` launch for a node with the control `user` is a live session: write `live = true` in its entry, and tell the user the name of its thread. Keep at most `max_live_sessions` live sessions running: at that number, no row is true for a target whose launch is live. A live session takes no place of `max_parallel_sessions`.
+
+Keep at most `max_parallel_sessions` sessions that are not live running. At that number, wait for the next session to end, and then take the pass again. A session that waits for the user is still running, as [When a session ends](#when-a-session-ends) says.
 
 A `replan` can add, remove, or rename nodes. After each one, write the nodes of the wave again: each frontier node of the atlas that is in no earlier wave.
 
 The table also carries a correction from the wave review. The review opens the tickets that must run again and deletes the splits that depend on them, and then the rows above bring the wave back to `review`.
+
+## Control
+
+When the user says "control <node> user" or "control <node> navigator", write the value in `[control]`, and confirm in one line. The value applies to each session that the loop launches after: a session that runs keeps the control that it started with.
+
+When the new value is `navigator` and the atlas file has no `## Charter` section, do not write the value. Launch `replan` with the target `charter <node>` as a live session. Its completion state is the `## Charter` section in the atlas file: when it is true, write the value.
+
+After each `replan`, remove each `[control]` key that names no node of the atlas, and tell the user.
 
 ## When a session ends
 
@@ -100,7 +115,7 @@ The harness says when the run of a session stopped, as `HARNESS.md` says. The ti
 | Role | Completion state | The session | Do |
 | --- | --- | --- | --- |
 | All | True | Ended | Set its state to `ended`, and archive its thread as `HARNESS.md` says |
-| `ask`, `review`, `build` | False | Waits for the user | Keep its state and its thread as they are, and do the Wake part of `HARNESS.md` |
+| `ask`, `review`, `build`, and each live session | False | Waits for the user | Keep its state and its thread as they are, and do the Wake part of `HARNESS.md` |
 | All others | False, `attempt = 1` | Failed | Set its state to `ended`, archive its thread, and launch the session one more time with `attempt = 2` |
 | All others | False, `attempt = 2` | Failed two times | Set its state to `ended`, and keep its thread active: the user reads it to find the fault. Add the label `navigator:parked` to the ticket, with a comment that says "Blocked: the session failed two times". For a role whose target is not a ticket, stop and tell the user. |
 
