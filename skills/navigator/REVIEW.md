@@ -22,4 +22,6 @@ A node is **seen** when no ticket of its map has the label `navigator:unseen`. T
    | A correction was applied in this session | Tell the user that a delta review follows, and end the session. The driver runs the corrections. |
    | No correction was applied, and the user signs off | Remove `navigator:unseen` from each ticket of the wave. For each node, publish `spec.md` as `to-spec` says, and publish `split.md` with the ticket skill of the project rule, from its publish step: this review replaced its quiz. Close the map of each node, with the comment `Planned. Build: <epic link>`. Then write the file `signed-off` in the wave directory, with one line for each node: its name, and the links of its spec and its tickets. |
 
+   With the ticket skill `none`, give `spec.md` and each ticket of `split.md` as text that is ready to paste, in the conventions of the project rule, and ask the user for the link of each one. For a node with `Destination: document`, publish nothing: give the path of `spec.md`, and use that path in the comment of the map and in the `signed-off` file.
+
    In the two states, do the wake step, as the last step: the user must not have to do it.

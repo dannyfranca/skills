@@ -13,6 +13,7 @@ Use this template, and leave out a part that has no line:
 
 **Waits for others**
 - <person>: <ticket name>, <n> days
+- <owner>: <external node>
 
 **Assumptions**
 - <ticket name>: assumed for <person>, <n> days
@@ -27,8 +28,8 @@ Use this template, and leave out a part that has no line:
 ```
 
 - **Waits for you** has one line for each session of `run.toml` with `state = "running"` that is live, or that has the role `ask`, `review`, or `build`.
-- **Waits for others** has one line for each open ticket with the label `navigator:waiting`. The person and the date come from the `**To**` line of its newest message draft.
+- **Waits for others** has one line for each open ticket with the label `navigator:waiting`. The person and the date come from the `**To**` line of its newest message draft. It has one line also for each external node that is `todo`.
 - **Assumptions** has one line for each closed ticket with that label.
-- **State** is the first that is true: `built` (each epic of the node is closed), `signed off`, `in review` (each node of its wave has a `split.md`), `split ready`, `<closed> of <count> tickets`, `no map`, `later wave` (the node is in no wave).
+- **State** is the first that is true: `built` (as `DRIVER.md` defines it), `external`, `signed off`, `in review` (each node of its wave has a `split.md`), `split ready`, `<closed> of <count> tickets`, `no map`, `later wave` (the node is in no wave).
 
 In a status session, when the user asks for a nudge, write a short second message for that person from the message draft of the ticket.
