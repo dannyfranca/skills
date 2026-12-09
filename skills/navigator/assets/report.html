@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Initiative name · Wave 1 report</title>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@videojs/cdn@10.8.0/video.js" integrity="sha384-fqTk03QTSHu7UJeDUFPV9j5E0lz9YD3bxRA3wJs9UXBf3fr00RZB/3NNY55NliFY" crossorigin="anonymous"></script>
 <script>
 (()=>{
   const key='navigator-theme',root=document.documentElement,os=matchMedia('(prefers-color-scheme:dark)');
@@ -49,6 +50,8 @@ header .sub b.u{color:var(--user)}
 .lede{color:var(--muted);margin:0 0 18px;max-width:80ch;font-size:14px}
 .rule{font-size:12px;color:var(--muted);margin:0 0 18px;padding:4px 8px;border-left:3px solid var(--wave);background:var(--card);max-width:100ch}
 video{width:100%;max-height:560px;background:#111;display:block;border:3px solid var(--ink)}
+main video-skin{--media-border-radius:0;--media-video-border-radius:0;display:block;background:#111;width:100%;aspect-ratio:16/9;max-height:560px;border:3px solid var(--ink)}
+video-skin video{border:0}
 .box{background:var(--card);border:1.5px solid var(--ink);box-shadow:5px 5px 0 var(--shadow);padding:16px 18px}
 .box h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
 .glance{display:grid;grid-template-columns:1.25fr 1fr;gap:26px;align-items:start}
@@ -271,6 +274,15 @@ svg.split{min-width:900px}
   const showTheme=()=>{theme.textContent=`Theme: ${document.documentElement.dataset.choice}`};
   theme.addEventListener('click',()=>{cycleTheme();showTheme()});
   showTheme();
+  // Video.js loads from a CDN on top of the native player, so video still plays with the network off.
+  customElements.whenDefined('video-skin').then(()=>all('main video').forEach(v=>{
+    const player=document.createElement('video-player'),skin=document.createElement('video-skin');
+    v.replaceWith(player);
+    v.removeAttribute('controls');
+    v.setAttribute('playsinline','');
+    skin.append(v);
+    player.append(skin);
+  }));
   all('main a[href]').forEach(a=>{
     if(a.getAttribute('href').startsWith('#'))return;
     a.target='_blank';
