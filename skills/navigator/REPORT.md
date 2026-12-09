@@ -19,7 +19,7 @@ A view is done when each item of its source shows one time, each link opens, the
 File: `checkpoint.html` in the run directory. Source: the nodes that the chart session settled.
 
 1. **The graph** of the nodes, the edges, and the fog.
-2. **One card for each node**: the outcome, the done signal, why it is its own node, which merge was rejected, and the rough size in tickets of 700 to 1000 changed lines. Give the badge "possible over-split" to a node of two tickets or less, and the badge "new UI" where it applies.
+2. **One card for each node**: the outcome, the done signal, why it is its own node, which merge was rejected, and the rough size in tickets, at the ticket size of the project rule. Give the badge "possible over-split" to a node of two tickets or less, and the badge "new UI" where it applies.
 
 ## Wave report
 

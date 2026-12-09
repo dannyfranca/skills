@@ -68,7 +68,7 @@ Say "launch" to start one 🔨 session for each epic, or build by hand and run `
 Say "explain <node>" to ask questions in a separate thread.
 ```
 
-The implement skill is the one of the tracker: `implement-issues-github` or `implement-tickets-local`.
+The implement skill is the build skill of the project rule.
 
 When the user says launch, launch one `build` session for each open epic, with the `implementation` model and effort. Name it and brief it with this template:
 
