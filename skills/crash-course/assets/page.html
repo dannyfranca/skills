@@ -58,7 +58,8 @@ a.chip:hover{background:var(--made-soft)}
 .chip.anchor{border-color:var(--ok);background:var(--ok-soft)}
 video,.still{width:100%;max-height:600px;background:#111;display:block;border:3px solid var(--ink)}
 main video-skin{--media-border-radius:0;--media-video-border-radius:0;display:block;background:#111;width:100%;aspect-ratio:16/9;max-height:600px;border:3px solid var(--ink)}
-video-skin video{border:0}
+video-skin video{border:0;max-height:none}
+main video-skin:fullscreen{max-height:none;border:0}
 .still{object-fit:contain}
 .wait{display:grid;place-items:center;aspect-ratio:16/5;border:2px dashed var(--line);color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.1em}
 .notes,.checks{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:6px;max-width:90ch}
