@@ -1,8 +1,17 @@
 # Work sessions
 
-A work session does the work of one target and then ends. It never talks to the user: each question that a skill tells it to ask the user goes through [`DECIDE.md`](DECIDE.md). The driver learns the result from the tracker and the run directory only, so the session is complete when its completion state below is true there. Then do the wake step, as the last step.
+A work session does the work of one target and then ends. It talks to the user only when it is live. Each question that a skill tells it to ask the user goes through [`DECIDE.md`](DECIDE.md), which says who answers. The driver learns the result from the tracker and the run directory only, so the session is complete when its completion state below is true there. Then do the wake step, as the last step.
 
 Work in the repo root and change no code there. The `proto` and `task` roles change code only in the worktree that the driver gave them.
+
+## Live sessions
+
+A `plan`, `decide`, or `proto` session of a node with the control `user` is live: the user is in the thread, and the Control part of `DECIDE.md` applies.
+
+1. **Start with what the user has not seen**: each ticket that blocks the target, directly or through other tickets, and has the label `navigator:unseen`. Give its name with its link, and its gist in one line. When the user changes one, do the Change part of `DECIDE.md` for it.
+2. **Do the role with the user.** `plan` charts the map with the user, as `wayfinder` says. `decide` grills the user, as `grilling` says. `proto` builds with no question, then gives the link of each variant and asks for the verdict.
+
+The completion state of the role does not change, and the wake step is still the last step.
 
 ## plan
 

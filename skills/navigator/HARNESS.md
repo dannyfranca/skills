@@ -20,11 +20,11 @@ In a harness that is not T3 Code, find first whether a subagent can start its ow
 
 ## Wake
 
-A work session can run for an hour, and an `ask`, a `review`, or a `build` session waits for the user for hours or for days. The driver must spend no turn in that time. Thus the driver ends its turn, and each session wakes it.
+A work session can run for an hour, and an `ask`, a `review`, a `build`, or a live session waits for the user for hours or for days. The driver must spend no turn in that time. Thus the driver ends its turn, and each session wakes it.
 
 | Harness | The driver, when it waits | Wake step |
 | --- | --- | --- |
-| T3 Code | Ends its turn with no timer: the wake line of a session starts the next turn. When an `ask`, a `review`, or a `build` session waits for the user, the driver first tells the user the name of that thread. | With the thread send tool, send the line `<role> <target> ended` to the thread `<driver_thread>`. The target is the target of the brief, and `replan` has none. |
+| T3 Code | Ends its turn with no timer: the wake line of a session starts the next turn. When an `ask`, a `review`, a `build`, or a live session waits for the user, the driver first tells the user the name of that thread. | With the thread send tool, send the line `<role> <target> ended` to the thread `<driver_thread>`. The target is the target of the brief, and `replan` has one only when it settles the charter. |
 | All others | Waits as the Session part says | None |
 
 The driver writes the wake step into each brief, with its own thread id. A session whose brief has no wake step takes it from the table, with the `driver_thread` of `run.toml`.
@@ -40,7 +40,7 @@ Each thread name has the same shape, so that the user can tell navigator threads
 🧭 <initiative name> | DRIVER
 ```
 
-The role is the role name from `SKILL.md`. `ask` and `review` use `wave <n>` as the last part, and `replan` has no last part.
+The role is the role name from `SKILL.md`. `ask` and `review` use `wave <n>` as the last part, and `replan` has no last part, or `charter`. A live session has ✋ in place of 🧭, so that the user sees which threads wait for them.
 
 A driver that the user started has a name that the user or the harness gave. It gives itself the driver name as its first step, so that the user finds it by the same sign. In T3 Code, the thread update tool does this, with the action `rename`.
 
@@ -54,6 +54,6 @@ If the line above loaded no skill, read <absolute path of the navigator skill di
 Last step: <the wake step of the harness, when it has one>
 ```
 
-The target is the node name for `plan`, the wave number and the node name for `spec`, the ticket id or URL for `decide`, `research`, `proto`, and `task`, and the wave number for `ask` and `review`. The driver has no role word: `/navigator <atlas path>`.
+The target is the node name for `plan`, the wave number and the node name for `spec`, the ticket id or URL for `decide`, `research`, `proto`, and `task`, the wave number for `ask` and `review`, and nothing or `charter <node>` for `replan`. The driver has no role word: `/navigator <atlas path>`.
 
 A `build` session takes its name and its brief from `DRIVER.md`.

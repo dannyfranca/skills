@@ -2,6 +2,14 @@
 
 How a session answers a question that `atlas`, `wayfinder`, `grilling`, or any other skill tells it to ask the user. Take each question through the four parts in order: precedent, tier, record, and (for a reserved decision) park. A fifth part, change, is for a decision that the user corrects after its ticket closed.
 
+## Control
+
+The Tier part is for a node with the control `navigator`. In a node with the control `user`, the user decides each question, so no question has a tier:
+
+- **Precedent** answers as the Precedent part says. A live session tells the user each such answer in one line, and the user can replace it.
+- **A live session** asks the user each other question, with its recommendation from the principles and the charter. Record the answer with `Decided by: user`. The user saw each decision of the session, so the ticket gets no `navigator:unseen` label.
+- **A session that is not live** parks each other question, as the Park part says.
+
 ## Precedent
 
 A question that is already answered stays answered. Before you choose a tier, look for the answer in the principles, the charter, the ADRs and the glossary of the repo, and the closed tickets of each map in this repo (label `wayfinder:map`). When one of them answers the question, that answer is the decision: record it with `Decided by: precedent` and the link.
