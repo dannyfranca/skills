@@ -59,8 +59,9 @@ In all other sessions, a question for the user becomes a parked decision.
 | `ask <atlas path> <wave>` | `ask` | [`ASK.md`](ASK.md) |
 | `review <atlas path> <wave>` | `review` | [`REVIEW.md`](REVIEW.md) |
 | `shadow`, then no path or the directory of an earlier shadow run | `shadow` | [`SHADOW.md`](SHADOW.md) |
+| `status <atlas path>` | `status` | [`STATUS.md`](STATUS.md) |
 | `setup` | `setup` | [`SETUP.md`](SETUP.md) |
 
-Each session has one role and one target. Before the first step of the role, read the config, the project rule, the two principles files, and the Goal, Non-goals, and Charter of the atlas file. For a target that is a node or a ticket, read also the control of its node. The `chart` role writes the atlas file, so it reads only the config, the project rule, and the principles. The `driver` role reads only the config and the project rule. When the `chart` role or the `driver` role finds no project rule, or a project rule that lacks an item of `SETUP.md`, it does `SETUP.md` first. The `shadow` role is not part of a run: it measures the tiers, and it reads only the config. The `setup` role is not part of a run: it reads only what its steps name.
+Each session has one role and one target. Before the first step of the role, read the config, the project rule, the two principles files, and the Goal, Non-goals, and Charter of the atlas file. For a target that is a node or a ticket, read also the control of its node. The `chart` role writes the atlas file, so it reads only the config, the project rule, and the principles. The `driver` role and the `status` role read only the config and the project rule. When the `chart` role or the `driver` role finds no project rule, or a project rule that lacks an item of `SETUP.md`, it does `SETUP.md` first. The `shadow` role is not part of a run: it measures the tiers, and it reads only the config. The `setup` role is not part of a run: it reads only what its steps name.
 
 When the context starts with a summary of earlier work, read again the file of the role and each file that it names. The driver also does its Start part again.
