@@ -95,12 +95,11 @@ flowchart TD
 ## New
 
 1. **Research.** Facts come from subagents with a fresh context window: one that reads the sources, or one that calls the Skill tool with "research" when there are no sources. Each saves its report in `research/`. Done when you can write the goal as checks and name each concept between a newcomer and the goal.
-2. **Settle the goal.** Call the Skill tool with "grilling". Offer the goal checks: as many as the goal needs. Done when the user accepts them.
+2. **Settle the goal.** Write the goal checks from the purpose of the user and the research. When the call does not give the purpose, ask for it in one question. Ask nothing else.
 3. **Find the anchors.** Go backward from each goal check: which checks does it need? Ask those in a round. A `yes` ends its branch. A `no` or a `partly` goes one level down, into the next round. Then give each `yes` that a lesson will build on the proof that **Mode** names; an explain-back that fails becomes a `no`. Done when each branch ends at an anchor that the mode accepts.
-4. **Chart the course.** Each `no` and each `partly` belongs to a lesson. Write the course file. Done when a lesson gives each goal check, each lesson builds only on anchors and earlier lessons, and each term has one meaning.
-5. **Review the plan.** Build the page with no assets and open it for the user. The user can change a medium, turn a lesson into an anchor, split a lesson, or move a lesson into the fog. Done when the user accepts the course.
-6. **Make the lessons.** Start one subagent for each lesson, all in parallel, each with the lesson brief. Done when each lesson is `made` and has its asset.
-7. **Open the page.** Fill the page and open it. Tell the user the three requests of **Continue**.
+4. **Chart the course.** Each `no` and each `partly` belongs to a lesson. Write the course file. Done when a lesson gives each goal check, each lesson builds only on anchors and earlier lessons, each check holds one claim, each lesson holds one concept, and each term has one meaning. Do not ask the user to accept the course: the user cannot judge a course in a field that they do not know.
+5. **Make the lessons.** Start one subagent for each lesson, all in parallel, each with the lesson brief. Done when each lesson is `made` and has its asset.
+6. **Open the page.** Fill the page and open it. Tell the user the three requests of **Continue**.
 
 ### Lesson brief
 
@@ -138,7 +137,7 @@ Done when each goal check passed its explain-back, or the user stops.
 
 1. **Name the target**: the lesson or the check that the user is lost at, the fog patch, or the change. Delete its entries from the knowledge.
 2. **Find the anchors** of the target, as in step 3 of New. For a target that the user is lost at, use the lost rule of **Mode**.
-3. **Change the course**: add the lessons, the edges, and the terms. Done when the user accepts the changed lessons.
+3. **Change the course**: add the lessons, the edges, and the terms.
 4. **Make** the new lessons, and make the target lesson again. Each other lesson stays, unless the user names it.
 5. **Update the page.**
 
