@@ -4,7 +4,7 @@
 
 A **session** has a fresh context window and all the capabilities of a session that the user starts by hand. It can start subagents: the reports and the videos depend on this.
 
-Launch each session with its model from the `[models]` table of the config and its reasoning effort from the `[effort]` table. State the two in each launch: a launch that leaves one out gets the default of the harness, and not the config value. In T3 Code, the effort is the model option `effort`: `options: [{"id": "effort", "value": "<effort>"}]`. Give the `proto` and `task` roles their own worktree. All other roles work in the repo root. When the node entry has a `Repo` field, that repo is the repo of each session of the node.
+Launch each session with its model from the `[models]` table of the config and its reasoning effort from the `[effort]` table. State the two in each launch: a launch that leaves one out gets the default of the harness, and not the config value. In T3 Code, the effort is a model option. Its id and its values change with the provider: take them from the capabilities tool, and do not guess them. Give the `proto` and `task` roles their own worktree. All other roles work in the repo root. When the node entry has a `Repo` field, that repo is the repo of each session of the node.
 
 | Harness | A session is | Wait | Archive |
 | --- | --- | --- | --- |
