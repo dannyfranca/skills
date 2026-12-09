@@ -7,6 +7,7 @@ Setup writes the project rule of this repo: one section of `~/.agents/PROJECTS.m
 - **Match**: one or more patterns. A pattern with a `*` is for the `origin` remote, written as `<host>/<owner>/<repo>`. A pattern that starts with `/` or `~` is a path that contains the repo.
 - **Control**: who decides in a node that the user gave no control: `navigator` or `user`.
 - **People**: `none` when the user alone decides in this project. In all other cases, each person who decides in most initiatives: the name, what they decide, and the channel that reaches them.
+- **Plan**: `in repo`, or `private <project>` when the team must not see the plan. [`PRIVATE.md`](PRIVATE.md) says where a private plan is.
 - **Tracker**: the tracker, and the doc that says how to use it. Add `unreadable` when no session can read the state of a ticket there.
 - **Tickets**: the skill that publishes a ticket split, or `none`. Then the ticket size and each convention of the team.
 - **Build**: the skill that builds a published epic, or `none`.

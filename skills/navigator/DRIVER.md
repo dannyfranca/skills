@@ -39,7 +39,7 @@ live = true         # only in the entry of a live session
 ## Next wave
 
 1. When the newest wave has a `signed-off` file, a build can have changed the atlas: launch `replan` and wait for it.
-2. When the atlas directory is gone, the initiative is complete. Tell the user, and stop.
+2. When the atlas file is gone, the initiative is complete. Tell the user, and stop.
 3. The new wave is each frontier node of the atlas that is in no earlier wave and is not external. When there is none, give the user the **build list**, and stop.
 4. Add the wave to `run.toml` with its `atlas_commit`, create `wave-<n>/`, and go to the loop.
 

@@ -45,7 +45,7 @@ Run `atlas` in its Chart mode, with these changes:
 6. **In place of step 6, start the run.**
    1. Create the run directory, move the checkpoint view into it, and write `run.toml` there with only the `[control]` table of [`DRIVER.md`](DRIVER.md): one line for each node.
    2. Create the labels `navigator:unseen`, `navigator:parked`, `navigator:shape`, `navigator:waiting`, `navigator:draft`, and `navigator:charted` in the tracker.
-   3. When `docs/agents/principles.md` does not exist, ask the user for the principles of this product, write them one line each, and commit the file.
+   3. When the principles file of the product does not exist, ask the user for the principles of this product, write them one line each, and commit the file.
    4. Launch the driver as [`HARNESS.md`](HARNESS.md) says. Tell the user the thread name of the driver, and end the session.
 
 ## replan
