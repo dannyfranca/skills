@@ -27,6 +27,13 @@ def plain(tex):
     return re.sub(r"\s+", " ", s).strip()
 
 
+def respell(text, pronounce):
+    if not pronounce:
+        return text
+    words = "|".join(re.escape(w) for w in sorted(pronounce, key=len, reverse=True))
+    return re.sub(rf"(?<!\w)(?:{words})(?!\w)", lambda m: pronounce[m.group()], text)
+
+
 _kokoro = None
 
 
