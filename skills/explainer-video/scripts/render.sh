@@ -68,7 +68,9 @@ ffmetadata_escape() {
 
 preview() {
   mapfile -t files < <(scene_files "$@")
-  render l "$VIDEO_DIR/build/preview" "${files[@]}"
+  # The sheets are silent, so the caption is the only way to compare a frame with the voice.
+  # Captions do not change the timing, so the preview stays true to a captions=off video.
+  EXPLAINER_CAPTIONS=on render l "$VIDEO_DIR/build/preview" "${files[@]}"
   mkdir -p build/sheets
   for f in "${files[@]}"; do
     n=$(basename "$f" .py)
