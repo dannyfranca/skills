@@ -1,8 +1,9 @@
 import os
+import re
 
 from manim import *
 
-from tts import plain, speak
+from tts import plain, respell, speak
 
 BG = "#171717"
 config.background_color = BG
@@ -11,6 +12,47 @@ MONO = "DejaVu Sans Mono"
 SANS = "Fira Sans"
 
 CAPTIONS = os.environ.get("EXPLAINER_CAPTIONS", "on") != "off"
+CAPTION_FADE = 0.7
+SPEECH_GAP = 0.25
+SENTENCE_GAP = re.compile(r"([)\"'’”]*)((?:\s|\\\\\*?(?:\s*\[[^\]]*\])?)+)")
+ABBREVIATIONS = {"e.g", "i.e", "vs", "cf", "Dr", "Mr", "Mrs", "Ms", "Prof"}
+
+
+def sentences(tex):
+    # A stop inside braces or math is part of a code name or formula. A stop after an
+    # abbreviation or before a lowercase word does not end the sentence. A TeX line break between
+    # two sentences is dropped because each sentence becomes its own caption.
+    found, start, depth, math, i = [], 0, 0, False, 0
+    while i < len(tex):
+        c = tex[i]
+        if c == "\\":
+            if tex[i + 1:i + 2] in ("(", "["):
+                math = True
+            elif tex[i + 1:i + 2] in (")", "]"):
+                math = False
+            i += 2
+            continue
+        if tex.startswith("$$", i):
+            math = not math
+            i += 2
+            continue
+        if c == "{":
+            depth += 1
+        elif c == "}":
+            depth -= 1
+        elif c == "$":
+            math = not math
+        elif c in ".!?" and depth == 0 and not math:
+            gap = SENTENCE_GAP.match(tex, i + 1)
+            word = re.search(r"[\w.]*$", tex[start:i]).group()
+            if gap and word not in ABBREVIATIONS and not tex[gap.end():gap.end() + 1].islower():
+                found.append(tex[start:gap.end(1)].strip())
+                start = i = gap.end()
+                continue
+        i += 1
+    if tex[start:].strip():
+        found.append(tex[start:].strip())
+    return found
 
 
 def mono(s, fs=22, color=WHITE, **kw):
@@ -116,39 +158,51 @@ def halo(mob, color=YELLOW):
 
 
 class Narrated(Scene):
-    """Scene whose captions are spoken. A new line waits until the previous one finished,
-    so animations play under the voice and two lines never overlap."""
+    """The voice sets the pace: a visual after say() waits until the line is spoken, so the
+    viewer never sees the next visual while the voice still explains the previous one."""
 
     caption = None
     speech_end = 0.0
+    pronounce = {}
 
     def voice(self, spoken):
         self.await_speech()
-        path, dur = speak(spoken)
+        path, dur = speak(respell(spoken, self.pronounce))
         self.add_sound(path)
-        self.speech_end = self.time + dur + 0.25
+        self.speech_end = self.time + dur + SPEECH_GAP
 
     def await_speech(self):
         gap = self.speech_end - self.time
         if gap > 0.01:
             self.wait(gap)
 
-    def say(self, text, wait=0.6, run_time=0.7, spoken=None):
-        self.voice(spoken or plain(text))
+    def say(self, text, *anims):
+        for sentence in sentences(text):
+            self.voice(plain(sentence))
+            # AnimationGroup keeps each run_time: the caption change stays short under a long animation.
+            change = [AnimationGroup(*self.recaption(sentence), run_time=CAPTION_FADE)]
+            if anims:
+                visual = AnimationGroup(*anims)
+                # A visual that outlasts its sentence moves in silence and holds back the next sentence.
+                visual.run_time = min(visual.run_time, self.speech_end - SPEECH_GAP - self.time)
+                change.append(visual)
+            self.play(AnimationGroup(*change))
+            anims = ()
+        self.await_speech()
+
+    def recaption(self, tex):
         if not CAPTIONS:
-            if wait:
-                self.wait(wait)
-            return
-        new = Tex(text, font_size=34, color=GREY_A).to_edge(DOWN, buff=0.35)
+            # An empty caption keeps unsay() as long as with captions on, so the preview timing stays true.
+            self.caption = VGroup()
+            return [Wait()]
+        new = Tex(tex, font_size=34, color=GREY_A).to_edge(DOWN, buff=0.35)
         if new.width > 13.2:
             new.scale_to_fit_width(13.2)
-        anims = [FadeIn(new, shift=UP * 0.12)]
+        change = [FadeIn(new, shift=UP * 0.12)]
         if self.caption is not None:
-            anims.append(FadeOut(self.caption, shift=UP * 0.12))
-        self.play(*anims, run_time=run_time)
+            change.append(FadeOut(self.caption, shift=UP * 0.12))
         self.caption = new
-        if wait:
-            self.wait(wait)
+        return change
 
     def unsay(self):
         if self.caption is not None:

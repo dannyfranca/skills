@@ -7,6 +7,8 @@ BUCKET = BLUE_C
 
 
 class Buckets(Narrated):
+    pronounce = {"ada": "Ada"}
+
     def construct(self):
         heading = self.chapter("1. Buckets")
         buckets = VGroup(*[
@@ -20,18 +22,14 @@ class Buckets(Narrated):
         self.play(FadeIn(key, shift=DOWN * 0.2))
         self.play(Write(rule))
         self.say(
-            r"A hash function turns the key into a number. The remainder after division by five picks the bucket.",
-            wait=0.4,
+            r"A hash function turns the key into a number. The remainder after division by five picks the bucket."
         )
 
         others = VGroup(*[b for i, b in enumerate(buckets) if i != 3])
         self.play(key.animate.next_to(buckets[3], UP, 0.2), others.animate.fade(0.7))
         self.play(buckets[3].to("1 key", KEY))
-        ring = halo(buckets[3])
-        self.play(Create(ring))
         self.say(
             r"To find \texttt{ada} again, compute the same number and look in one bucket only.",
-            spoken="To find Ada again, compute the same number and look in one bucket only.",
-            wait=1.0,
+            Create(halo(buckets[3])),
         )
         self.clear_all()
