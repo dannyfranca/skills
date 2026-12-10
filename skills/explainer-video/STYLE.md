@@ -11,10 +11,12 @@ Write each chapter the way 3Blue1Brown teaches: the viewer discovers the idea, t
 
 ## Narration
 
-- Write as you speak: short sentences, "you" and "we", one idea per line.
-- Merge lines of fewer than about 15 words. Kokoro sounds flat on very short lines.
-- Show the visual first, then let the voice describe it. The viewer must not search for the thing the voice names.
-- `say(text)` speaks and captions one line. The caption is TeX. When TeX reads badly, give the words in `spoken=`.
+- Write as you speak: short sentences, "you" and "we", one idea per sentence.
+- One `say` is one visual beat. Play the visual of the beat just before its `say`. Keep each `say` to at most about 30 words.
+- `say(text)` speaks the text and shows it as captions, one sentence at a time. Each caption shows while the voice speaks its sentence. The scene continues when the voice stops. Write the full narration in `text`, so the caption shows each word that the voice speaks.
+- To move a visual while the voice speaks, give the animations to `say`: `self.say(text, Create(ring))`. They start with the first sentence. When they are longer than the first sentence, they play faster and stop with it.
+- Kokoro speaks each sentence separately and sounds flat on very short sentences. Join a sentence of fewer than about 5 words to the sentence next to it.
+- The caption is TeX. When the voice reads a word badly, put the word in the `pronounce` map of the scene class: `pronounce = {"ID": "I D"}`. The caption keeps the written word. Write the key as the voice reads the caption: `\texttt{user\_id}` reads as `user id`. Put a map for all scenes in a shared module in `scenes/`.
 - `voice(text)` speaks with no caption. Use it for the title and the recap, where the screen already shows the words.
 
 ## Visuals
