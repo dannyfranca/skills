@@ -121,7 +121,7 @@ def test_pronunciation_map_changes_only_the_voice(run):
         pronounce = {"ID": "I D", "CSV": "C S V"}
 
         def construct(self):
-            self.voice("Import the CSV.")
+            self.say("Import the CSV.")
             self.say(r"Each \texttt{ID} maps to a CSV row. IDEA and IDs stay.")
 
     scene = run(Lesson)
