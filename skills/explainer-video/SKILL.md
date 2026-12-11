@@ -39,6 +39,6 @@ Call: `/explainer-video <subject> [voice=af_heart] [captions=off] [chapters-file
 With `still`, the result is one image with no voice: a diagram that the viewer reads in a few seconds.
 
 - In step 3, the plan has one concept, one visual metaphor, and the questions. It has no hook and no chapters.
-- In step 4, write one scene file. It calls no `say` and no `voice`. The image is the last frame of the scene, so each label is on that frame.
+- In step 4, write one scene file. It calls no `say`. The image is the last frame of the scene, so each label is on that frame.
 - In place of steps 5 and 6, run `SKILL_DIR/scripts/render.sh still VIDEO_DIR <slug>`. It prints `image:`. Look at the image and fix what step 5 names. Done when the image is clean. The image goes to `<out>/<YYYYMMDD-HHMM>-<slug>.png`.
 - In step 7, give the user the embedded image.

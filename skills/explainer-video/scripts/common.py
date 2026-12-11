@@ -165,7 +165,7 @@ class Narrated(Scene):
     speech_end = 0.0
     pronounce = {}
 
-    def voice(self, spoken):
+    def _speak(self, spoken):
         self.await_speech()
         path, dur = speak(respell(spoken, self.pronounce))
         self.add_sound(path)
@@ -178,7 +178,7 @@ class Narrated(Scene):
 
     def say(self, text, *anims):
         for sentence in sentences(text):
-            self.voice(plain(sentence))
+            self._speak(plain(sentence))
             # AnimationGroup keeps each run_time: the caption change stays short under a long animation.
             change = [AnimationGroup(*self.recaption(sentence), run_time=CAPTION_FADE)]
             if anims:
