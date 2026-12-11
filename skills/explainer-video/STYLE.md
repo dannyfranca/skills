@@ -17,7 +17,7 @@ Write each chapter the way 3Blue1Brown teaches: the viewer discovers the idea, t
 - To move a visual while the voice speaks, give the animations to `say`: `self.say(text, Create(ring))`. They start with the first sentence. When they are longer than the first sentence, they play faster and stop with it.
 - Kokoro speaks each sentence separately and sounds flat on very short sentences. Join a sentence of fewer than about 5 words to the sentence next to it.
 - The caption is TeX. When the voice reads a word badly, put the word in the `pronounce` map of the scene class: `pronounce = {"ID": "I D"}`. The caption keeps the written word. Write the key as the voice reads the caption: `\texttt{user\_id}` reads as `user id`. Put a map for all scenes in a shared module in `scenes/`.
-- `voice(text)` speaks with no caption. Use it for the title and the recap, where the screen already shows the words.
+- Speak each line with `say`, also the title and the recap. Then the caption shows each word that the voice speaks, in every scene. Text on screen, for example a title or a card, does not replace the caption.
 
 ## Visuals
 
@@ -35,8 +35,8 @@ Helpers in [scripts/common.py](scripts/common.py):
 
 - Text: `mono`, `sans`, `tag`.
 - Shapes: `Node` (box with title, subtitle and a state tag; `node.to(state, color)` animates the tag), `card`, `folder`, `character`, `lock`, `check`, `cross`, `halo`.
-- Scene: `say`, `voice`, `unsay`, `chapter`, `clear_all`.
+- Scene: `say`, `unsay`, `chapter`, `clear_all`.
 
 Gotcha: to resize about an edge, use `mob.animate.scale_to_fit_width(w, about_edge=LEFT)`. `set_width` ignores `about_edge`.
 
-Examples: [examples/01_title.py](examples/01_title.py) (title with `voice`), [examples/02_buckets.py](examples/02_buckets.py) (chapter with `say`, `Node` and `tag`).
+Examples: [examples/01_title.py](examples/01_title.py) (title with `say`), [examples/02_buckets.py](examples/02_buckets.py) (chapter with `say`, `Node` and `tag`).
