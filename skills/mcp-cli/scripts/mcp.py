@@ -18,22 +18,17 @@ class MCPError(Exception):
     pass
 
 
-_EXTERNAL_ENDPOINTS = {
-    ("mcp.linearb.io", "/mcp"),
-}
 _HEADER_NAME = re.compile(r"^[!#$%&'*+.^_`|~0-9A-Za-z-]+$")
 _ENV_NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 _RESERVED_HEADERS = {"accept", "content-length", "content-type", "host"}
 
 
-def approved_url(raw):
+def endpoint_url(raw):
     parts = urllib.parse.urlsplit(raw)
-    host = parts.hostname or ""
     path = urllib.parse.unquote(parts.path)
-    external_endpoint = (host, path.rstrip("/") or "/") in _EXTERNAL_ENDPOINTS
     if (
         parts.scheme != "https"
-        or (not host.endswith(".kraken.zone") and not external_endpoint)
+        or not parts.hostname
         or parts.port not in (None, 443)
         or parts.username
         or parts.password
@@ -42,7 +37,7 @@ def approved_url(raw):
         or ".." in path.split("/")
     ):
         raise argparse.ArgumentTypeError(
-            "URL must be an approved HTTPS endpoint without credentials, query, fragment, or traversal"
+            "URL must be an HTTPS endpoint without credentials, query, fragment, or traversal"
         )
     return raw.rstrip("/")
 
@@ -320,8 +315,8 @@ def parse_arguments(raw):
 
 
 def parse_args():
-    parser = argparse.ArgumentParser(description="Call one approved MCP endpoint.")
-    parser.add_argument("--url", required=True, type=approved_url)
+    parser = argparse.ArgumentParser(description="Call one MCP endpoint.")
+    parser.add_argument("--url", required=True, type=endpoint_url)
     parser.add_argument(
         "--transport",
         choices=("streamable-http", "sse"),
