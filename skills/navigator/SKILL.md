@@ -15,7 +15,7 @@ Navigator adds no planning method. `atlas` charts the initiative as nodes, and `
 - **Park**: set a decision aside for the user and continue with all work that it does not block.
 - **Memo**: the text that brings one parked decision to the user.
 - **Ledger**: the record on each ticket of who decided what. It tells each session what the user has seen.
-- **Wave**: the frontier nodes of the atlas that are planned together, from map to ticket split, and reviewed one time.
+- **Wave**: a fixed group of nodes that become ready to plan together. Each group has its own review. Waves can plan, review, and build at the same time.
 - **Driver**: the session that launches all other sessions. It makes no decision.
 - **Control**: who decides in a node: `navigator` or `user`. The `[control]` table of `run.toml` holds the value of each node. A node with no value takes the `Control` of the project rule.
 - **Live session**: a session that works with the user in its thread. A `plan`, `decide`, or `proto` session of a node with the control `user` is live.
@@ -34,7 +34,7 @@ A session talks to the user only at these stops:
 | Kickoff and node checkpoint | `chart` | One time, at the start |
 | Live session | `plan`, `decide`, `proto` | In a node with the control `user` |
 | Parked batch | `ask` | When no ticket of the wave can start without the user |
-| Re-plan checkpoint | `replan` | Only for a reserved decision, or to settle the charter |
+| Re-plan checkpoint | `replan` | For a reserved decision, a conflict with work in progress or published work, or to settle the charter |
 | Wave review | `review` | One time for each wave, and again for each delta |
 
 In all other sessions, a question for the user becomes a parked decision.

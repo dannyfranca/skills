@@ -18,7 +18,7 @@ The Precedent part of `DECIDE.md` reads these places, and the maps of each initi
 
 ## Git
 
-`~/.atlas/<project>/` is a git repo. The `chart` role creates it with no remote, and with a `.gitignore` that has `run.toml`, `built`, `*.html`, and `*.mp4`. Where a skill says to commit and push, commit there. Push only when the repo has a remote: the user adds one when they want a copy of the plan outside this machine. When a push is rejected, pull with rebase and push again. Before its wake step, each session commits the files that it changed, and only those.
+`~/.atlas/<project>/` is a git repo. The `chart` role creates it with no remote, and with a `.gitignore` that has `run.toml`, `built`, `replanned`, `*.html`, and `*.mp4`. Where a skill says to commit and push, commit there. Push only when the repo has a remote: the user adds one when they want a copy of the plan outside this machine. When a push is rejected, pull with rebase and push again. Before its wake step, each session commits the files that it changed, and only those.
 
 The re-plan that closes the initiative deletes only the atlas file.
 
