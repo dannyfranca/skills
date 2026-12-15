@@ -146,3 +146,22 @@ def test_example_scene_renders_with_the_real_voice(example, tmp_path):
         capture_output=True, text=True,
     )
     assert result.returncode == 0, result.stderr[-2000:]
+
+
+def test_a_decision_speaks_the_problem_then_the_answer_then_the_trade_off_and_leaves_the_chapter_clean(run):
+    class Lesson(Recorder):
+        def construct(self):
+            self.decision(
+                12, "#1803", "A wide title " * 12, Square(side_length=9),
+                problem="Each Job needs a name.",
+                answer=("one field", "One field holds the name."),
+                trade_off=("the trial changes", "The trial must accept the new name."),
+            )
+            self.left = [part for m in self.mobjects for part in m.family_members_with_points()]
+
+    scene = run(Lesson)
+
+    assert [text for _, text in scene.sounds] == [
+        "Each Job needs a name.", "One field holds the name.", "The trial must accept the new name.",
+    ]
+    assert scene.left == []

@@ -8,8 +8,10 @@ memo_video_words = 200
 driver = "<model>"
 # chart, replan, plan, decide, spec, ask, answer, review, shadow
 thinking = "<model>"
-# research, proto, task, and the subagents that build reports and videos
+# research, proto, task, and the subagents that build reports
 execution = "<model>"
+# The subagents that build videos. With no value, the execution value applies.
+video = "<model>"
 # The build sessions. With no value, the execution value applies.
 implementation = "<model>"
 
