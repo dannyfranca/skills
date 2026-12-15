@@ -215,6 +215,29 @@ class Narrated(Scene):
         self.play(Write(h), Create(line), run_time=1.0)
         return VGroup(h, line)
 
+    def decision(self, number, ticket, title, visual, problem, answer, trade_off):
+        """One decision card. `problem` is a sentence; `answer` and `trade_off` are (card line, sentence)."""
+        num = sans(str(number), 80, YELLOW_C, weight=BOLD)
+        name = VGroup(tag(ticket, GREY_B, 16), sans(title, 32, weight=BOLD)).arrange(DOWN, aligned_edge=LEFT, buff=0.12)
+        head = VGroup(num, name).arrange(RIGHT, buff=0.45)
+        if head.width > 13:
+            head.scale_to_fit_width(13)
+        head.move_to(LEFT * 6.5 + UP * 2.2, aligned_edge=LEFT)
+        visual.scale(min(1.3, 12.4 / visual.width, 2.5 / visual.height)).move_to(UP * 0.1)
+        lines = []
+        for label, text, color, y in (("ANSWER", answer[0], GREEN_C, -1.65), ("TRADE-OFF", trade_off[0], ORANGE, -2.25)):
+            words = sans(text, 24, color)
+            if words.width > 10.6:
+                words.scale_to_fit_width(10.6)
+            bar = Line(UP * 0.2, DOWN * 0.2, color=color, stroke_width=4).move_to(LEFT * 4.5 + UP * y)
+            lines.append(VGroup(mono(label, 17, color, weight=BOLD).next_to(bar, LEFT, 0.2), bar, words.next_to(bar, RIGHT, 0.2)))
+        self.play(FadeIn(head, shift=RIGHT * 0.2), run_time=0.6)
+        self.say(problem, FadeIn(visual))
+        self.say(answer[1], FadeIn(lines[0], shift=UP * 0.1))
+        self.say(trade_off[1], FadeIn(lines[1], shift=UP * 0.1))
+        self.unsay()
+        self.play(FadeOut(VGroup(head, visual, *lines)), run_time=0.5)
+
     def clear_all(self, run_time=0.8):
         self.await_speech()
         mobs = list(self.mobjects)
