@@ -39,7 +39,7 @@ Join it (see [Joining long runs](#joining-long-runs)). Use `--harness`, `--model
 `--reasoning` only to override the configured classifier profile.
 
 When useful, pass verbatim supplemental user directions with
-`--user-directives-file <path>` and advisory parent context with
+`--user-directives-file <path>` and unverified parent claims with
 `--executor-context-file <path>`. The classifier reads the target, task, rules, code, current
 slices, tombstones, runs, and history. It contextually calls `add_slice.py` and `remove_slice.py`;
 there is no classification plan artifact.
@@ -111,8 +111,9 @@ python3 "$SKILL_DIR/scripts/ignore_finding.py" \
   --reason "<why it is not actionable>"
 ```
 
-Use `--reason-file <path>` for a longer reason. Mark a repeated finding as a duplicate of another
-currently open finding:
+Use `--reason-file <path>` for a longer reason. For a P0–P2 finding, the reason cites proof: a
+`path:line`, a test, or the task text that puts it out of scope. Mark a repeated finding as a
+duplicate of another currently open finding:
 
 ```bash
 python3 "$SKILL_DIR/scripts/dedupe_finding.py" \
@@ -137,8 +138,11 @@ JSON `judge` array lists each verdict with its reason:
 A judge failure returns an `err` record with `"st":"judge_failed"` and leaves the slice untouched;
 rerun `run_reviews.py` to retry it. A verdict that contradicts the judge rule, in either direction,
 is also a judge failure. Finish when every non-final finding is fixed or recorded
-terminal, every `final` finding is fixed or ignored, relevant checks pass, and JSON returns
-`"ok":true` and `"rem":0`.
+terminal, every `final` finding is fixed or ignored, relevant checks pass, and a `run_reviews.py`
+call after your last code change returns `"ok":true` and `"rem":0`. When the target code changed
+after the last wave of a complete slice, that call reviews the slice again, within its pass budget.
+The tool compares the whole target, not the files of the slice, so a fix for one slice reopens
+each complete slice that has passes left.
 
 ## Joining long runs
 

@@ -228,7 +228,7 @@ Do not review or edit source code. Do not create a classification plan or JSON a
 Authoritative supplemental user directions:
 {user_directives or "(none)"}
 
-Advisory parent context:
+Unverified parent claims:
 {executor_context or "(none)"}
 
 Finish after the ordinary state accurately represents the contextual slice selection. Briefly

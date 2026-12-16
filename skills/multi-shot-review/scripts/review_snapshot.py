@@ -122,6 +122,28 @@ def pin_reviewed_code(
         raise SnapshotError(f"snapshot files: {error}") from error
 
 
+def code_changed_since(root: Path, target: dict[str, str], commits: set[str], *, session_name: str) -> bool:
+    """True when the code that a new wave would review differs from an earlier snapshot.
+
+    A commit target cannot change. No repository or a lost snapshot counts as no change.
+    """
+
+    if target["kind"] == "commit" or not commits:
+        return False
+    try:
+        if _outside_git_is_none(root, "rev-parse", "--git-common-dir") is None:
+            return False
+        top = _probe(root, "rev-parse", "--show-toplevel", miss=NO_WORKING_TREE)
+        if top is None:
+            return False
+        commit, _ = _working_tree_commit(Path(_path(top)), session_name)
+        trees = {_probe(root, "rev-parse", "--verify", f"{each}^{{tree}}", miss=NO_SUCH_COMMIT) for each in commits}
+        current = _probe(root, "rev-parse", f"{commit}^{{tree}}", miss=NO_SUCH_COMMIT)
+    except (SnapshotError, OSError):
+        return False
+    return None not in trees and trees != {current}
+
+
 def prune_expired_snapshots(root: Path, *, now: datetime | None = None) -> list[str]:
     """Delete the snapshot refs of sessions older than the retention; Git then collects their objects."""
 
