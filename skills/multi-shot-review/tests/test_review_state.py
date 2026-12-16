@@ -6066,20 +6066,6 @@ class WaveSnapshotTests(unittest.TestCase):
         self.assertEqual([record["commit"] for record in data["snapshots"]], [head])
         self.assertEqual([run["snapshot"] for run in self.runs(review_dir)], [head, head])
 
-    def test_a_clean_slice_reviews_again_when_the_code_changes(self) -> None:
-        self.init_git()
-        review_dir = self.start_session("a")
-        clean = _writes_review_result([])
-
-        run_reviews(review_dir, command_runner=clean, stdout=io.StringIO())
-        run_reviews(review_dir, command_runner=clean, stdout=io.StringIO())
-        self.assertEqual([run["pass"] for run in self.runs(review_dir)], [1])
-
-        (self.root / "cache.py").write_text("fix\n", encoding="utf-8")
-        run_reviews(review_dir, command_runner=clean, stdout=io.StringIO())
-        self.assertEqual([run["pass"] for run in self.runs(review_dir)], [1, 2])
-        self.assertTrue(ReviewState.load(review_dir).data["completed"])
-
     def test_wave_over_the_same_code_in_a_moved_repository_records_the_new_git_directory(self) -> None:
         self.init_git()
         review_dir = self.start_session("a")
@@ -6214,8 +6200,7 @@ class WaveSnapshotTests(unittest.TestCase):
         (self.root / "cache.py").write_text("fix before the retry\n", encoding="utf-8")
         _, summary = run_reviews(review_dir, command_runner=_writes_review_result([]), stdout=io.StringIO())
 
-        # The clean slice reviews again because the code changed.
-        self.assertEqual(summary["ran"], 2)
+        self.assertEqual(summary["ran"], 1)
         reviewed = [
             (run["pass"], run["status"], self.git("show", f"{run['snapshot']}:cache.py"))
             for run in sorted(self.runs(review_dir), key=lambda run: run["started_at"])
@@ -6226,7 +6211,6 @@ class WaveSnapshotTests(unittest.TestCase):
                 (1, "no_findings", "first change"),
                 (1, "failed", "first change"),
                 (1, "no_findings", "fix before the retry"),
-                (2, "no_findings", "fix before the retry"),
             ],
         )
 

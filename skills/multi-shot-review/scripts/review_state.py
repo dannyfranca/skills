@@ -25,7 +25,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Callable, Iterable
 
 from harnesses import HarnessError, ResolvedProfile, get_harness, resolve_profile
-from review_snapshot import Snapshot, SnapshotError, code_changed_since, pin_reviewed_code, prune_expired_snapshots
+from review_snapshot import Snapshot, SnapshotError, pin_reviewed_code, prune_expired_snapshots
 from skill_revision import skill_revision
 from target_size import measure_target_size
 
@@ -1594,31 +1594,12 @@ class ReviewState:
                     if snapshot.omitted != ():
                         run["snapshot_omitted"] = None if snapshot.omitted is None else list(snapshot.omitted)
 
-    def _reopen_changed_slices(self, max_passes: int) -> None:
-        """A clean slice reviews again when the code changed after its last wave, as on each push."""
-
-        session = self.data["session"]
-        for item in self.data["slices"].values():
-            if item.get("removed") or not item["complete"] or self._stopped_by_judge(item):
-                continue
-            version = item.get("definition_version", 1)
-            passes = [run["pass"] for run in item["runs"] if run.get("definition_version", 1) == version]
-            if not passes or max(passes) + 1 > self._allowed_passes(item, max_passes):
-                continue
-            commits = {run["snapshot"] for run in self._wave_runs(item, max(passes)) if run.get("snapshot")}
-            root = Path(session["root"])
-            if code_changed_since(root, session["target"], commits, session_name=self.review_dir.name):
-                item["next_pass"] = max(passes) + 1
-                item["complete"] = False
-        self._refresh_completed()
-
     def reserve_eligible(self, *, max_passes: int = DEFAULT_MAX_PASSES) -> list[Reservation]:
         reservations: list[Reservation] = []
         self._recover_stale_running_runs()
         if self._has_running_runs():
             self._refresh_completed()
             return reservations
-        self._reopen_changed_slices(max_passes)
         for name in sorted(self.data["slices"]):
             item = self.data["slices"][name]
             if not self._slice_wants_wave(item):

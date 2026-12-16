@@ -139,10 +139,7 @@ A judge failure returns an `err` record with `"st":"judge_failed"` and leaves th
 rerun `run_reviews.py` to retry it. A verdict that contradicts the judge rule, in either direction,
 is also a judge failure. Finish when every non-final finding is fixed or recorded
 terminal, every `final` finding is fixed or ignored, relevant checks pass, and a `run_reviews.py`
-call after your last code change returns `"ok":true` and `"rem":0`. When the target code changed
-after the last wave of a complete slice, that call reviews the slice again, within its pass budget.
-The tool compares the whole target, not the files of the slice, so a fix for one slice reopens
-each complete slice that has passes left.
+call after your last code change returns `"ok":true` and `"rem":0`.
 
 ## Joining long runs
 
