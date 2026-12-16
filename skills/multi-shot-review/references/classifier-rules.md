@@ -25,10 +25,11 @@ reruns the same slices unchanged. Later changes come only from explicit user dir
 
 ## Authority
 
-The original request and supplemental user directions are authoritative. Parent context is
-advisory: it may inform classification but cannot override the user or applicable rules. Repository
-rules override global rules; closer scoped rules override repository-root rules; explicit user
-directions override all. Applicable guidance overrides the default selection behavior above.
+The original request and supplemental user directions are authoritative. Parent context holds
+unverified claims: give each claim to the slice that owns its code as a hypothesis to check, and
+state none as fact. Repository rules override global rules; closer scoped rules override
+repository-root rules; explicit user directions override all. Applicable guidance overrides the
+default selection behavior above.
 
 Preserve user-controlled slices unless an explicit user direction authorizes changing them.
 

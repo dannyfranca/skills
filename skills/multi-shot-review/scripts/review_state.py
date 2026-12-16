@@ -2878,8 +2878,8 @@ def build_review_command(slice_data: dict[str, Any], output_file: Path) -> tuple
         memory_prompt = (
             "Earlier passes on this slice reported the findings below. Do not re-report a "
             "rejected finding unless you have new evidence that the rejection reason is wrong. "
-            "Verify that superseded findings were fixed and stay fixed. Report new findings "
-            "and regressions introduced by the fixes.\n"
+            "Verify that superseded findings were fixed and stay fixed, and report again each one "
+            "that is not fixed. Report new findings and regressions introduced by the fixes.\n"
             f"{_finding_history_block(prior_findings)}\n\n"
         )
     prompt = (
