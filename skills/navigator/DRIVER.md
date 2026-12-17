@@ -121,6 +121,8 @@ Brief:
 Explain <node or ticket> of the initiative <initiative name> to the user. Read the atlas file, the map of the node with its tickets and ledger, the epic with its PRs if they exist, and the files of the node in <run directory>. Start with a short summary, then answer the questions of the user. Read only: when the user wants a change, tell them to say it to the driver.
 ```
 
+Give the user the thread link once, at launch. From then on, the thread belongs to the user. Leave it out of all status reports, checks and cleanup.
+
 When the user says "course <topic>", launch the course session of `HARNESS.md`.
 
 When the user says "status", give the status as [`STATUS.md`](STATUS.md) says.
