@@ -26,7 +26,7 @@ EOF
 Use `--base <branch>` or `--commit <sha>` when appropriate. The state stores only that target
 descriptor; classifiers and reviewers inspect Git directly. Finish when `$REVIEW_DIR/task.md`
 contains exact task context. Add `--variant <tag>` only when the user explicitly asks for a config
-variant.
+variant. In Report mode, add `--mode report`. The session then uses the `[report]` config settings.
 
 3. Run the clean classifier:
 
@@ -98,6 +98,8 @@ eligibility. Complete Report mode after consuming the wave for any `rem` value.
 On a requested follow-up, run another wave. Reuse the session to run eligible slices; apply
 explicit user slice changes when the desired coverage changed. Initialize a new session for an
 independent repeat of every slice or a changed target.
+
+To fix findings, initialize a new Barrier session on the same target.
 
 ### Barrier
 
