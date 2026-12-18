@@ -28,5 +28,19 @@ class LoadSessionsTests(unittest.TestCase):
         )
 
 
+    def test_skips_report_sessions_and_keeps_sessions_without_a_mode(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_session(root, "20261001-0000-aaaaaaaa", session_extra={"mode": "report"})
+            write_session(root, "20261001-0001-bbbbbbbb", session_extra={"mode": "barrier"})
+            write_session(root, "20261001-0002-cccccccc")
+
+            sessions = load_sessions(root)
+
+        self.assertEqual(
+            [session.id for session in sessions],
+            ["owner/repo/20261001-0001-bbbbbbbb", "owner/repo/20261001-0002-cccccccc"],
+        )
+
 if __name__ == "__main__":
     unittest.main()
