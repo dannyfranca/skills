@@ -177,6 +177,7 @@ def render_review_markdown(
     findings: list[dict[str, Any]],
     *,
     variant: str,
+    mode: str,
     harness: str,
     harness_source: str,
     model: str | None,
@@ -192,6 +193,7 @@ def render_review_markdown(
     lines = [
         "---",
         f"variant: {json.dumps(variant)}",
+        f"mode: {json.dumps(mode)}",
         *_lane_lines(lane),
         f"harness: {json.dumps(harness)}",
         f"harness_source: {json.dumps(harness_source)}",
@@ -266,6 +268,7 @@ def render_review_failure_markdown(
     error: str,
     *,
     variant: str,
+    mode: str,
     harness: str,
     harness_source: str,
     model: str | None,
@@ -281,6 +284,7 @@ def render_review_failure_markdown(
         [
             "---",
             f"variant: {json.dumps(variant)}",
+            f"mode: {json.dumps(mode)}",
             *_lane_lines(lane),
             f"harness: {json.dumps(harness)}",
             f"harness_source: {json.dumps(harness_source)}",
