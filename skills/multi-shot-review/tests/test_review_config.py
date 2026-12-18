@@ -499,6 +499,102 @@ class ReviewConfigTests(unittest.TestCase):
         self.assertEqual(config.variant, "a")
         self.assertEqual(config.reviewers, (ReviewerLane(harness="claude-code", shots=2),))
 
+    def test_report_tables_merge_over_every_main_setting_of_the_chain(self) -> None:
+        self.write_config(
+            self.home,
+            "max_passes = 2\n"
+            "[report]\n"
+            "max_passes = 7\n"
+            "[report.classifier]\n"
+            'harness = "claude-code"\n'
+            'model = "report-classifier"\n',
+        )
+        self.write_config(
+            self.root,
+            "max_passes = 4\n"
+            'review_file = "REPO"\n'
+            "[classifier]\n"
+            'harness = "codex"\n'
+            'model = "repo-classifier"\n'
+            "[report]\n"
+            "max_passes = 8\n"
+            'review_file = "REPORT"\n',
+        )
+
+        report = load_review_config(self.root, home=self.home, mode="report")
+        barrier = load_review_config(self.root, home=self.home)
+
+        self.assertEqual((report.max_passes, report.review_file), (8, "REPORT"))
+        self.assertEqual(report.classifier, HarnessProfile(harness="claude-code", model="report-classifier"))
+        self.assertEqual((barrier.max_passes, barrier.review_file), (4, "REPO"))
+        self.assertEqual(barrier.classifier, HarnessProfile(harness="codex", model="repo-classifier"))
+
+    def test_report_lane_list_replaces_every_main_lane_list(self) -> None:
+        self.write_config(
+            self.home,
+            '[[report.reviewers]]\nharness = "codex"\nshots = 4\n'
+            '[[report.reviewers]]\nharness = "codex"\nfrom_pass = 3\n',
+        )
+        self.write_config(
+            self.root,
+            '[[reviewers]]\nharness = "codex"\nshots = 3\n'
+            '[[reviewers]]\nharness = "claude-code"\nfrom_pass = 2\n'
+            '[[report.reviewers]]\nharness = "claude-code"\nshots = 2\n',
+        )
+
+        config = load_review_config(self.root, home=self.home, mode="report")
+
+        self.assertEqual(config.reviewers, (ReviewerLane(harness="claude-code", shots=2),))
+
+    def test_report_without_report_tables_snapshots_like_barrier(self) -> None:
+        self.write_config(
+            self.root,
+            'max_passes = 2\n[[reviewers]]\nharness = "codex"\nshots = 3\n'
+            "[variants]\ndefault = 0\na = 1\n[variant.a]\nmax_passes = 5\n",
+        )
+
+        report = load_review_config(self.root, home=self.home, mode="report")
+        barrier = load_review_config(self.root, home=self.home, variant="default")
+
+        self.assertEqual((report.mode, report.variant), ("report", "default"))
+        self.assertEqual(report.to_snapshot(), barrier.to_snapshot())
+
+    def test_explicit_config_file_applies_its_report_table_without_a_variant(self) -> None:
+        explicit = self.home / "arm.toml"
+        explicit.write_text("max_passes = 2\n[variant.a]\nmax_passes = 5\n[report]\nmax_passes = 6\n")
+
+        report = load_explicit_review_config(explicit, mode="report")
+
+        self.assertEqual((report.mode, report.variant, report.max_passes), ("report", "default", 6))
+        self.assertEqual(load_explicit_review_config(explicit, variant="default").max_passes, 2)
+
+    def test_report_mode_rejects_a_forced_variant(self) -> None:
+        explicit = self.home / "arm.toml"
+        explicit.write_text("[report]\nmax_passes = 6\n")
+
+        with self.assertRaisesRegex(ReviewStateError, "report mode does not use config variants"):
+            load_review_config(self.root, home=self.home, mode="report", variant="default")
+        with self.assertRaisesRegex(ReviewStateError, "report mode does not use config variants"):
+            load_explicit_review_config(explicit, mode="report", variant="default")
+
+    def test_rejects_invalid_report_tables(self) -> None:
+        invalid_configs = (
+            'report = "strong"\n',
+            "[report]\nunknown = 1\n",
+            "[report]\nmax_passes = 0\n",
+            "[report.classifier]\nmodel = \"m\"\n",
+            "[[report.reviewers]]\nharness = \"codex\"\nfrom_pass = 2\n",
+            "[report.variant.a]\nmax_passes = 2\n",
+            "[variant.a.report]\nmax_passes = 2\n",
+        )
+        for index, text in enumerate(invalid_configs):
+            with self.subTest(text=text):
+                directory = self.root / f"report-{index}"
+                directory.mkdir()
+                self.write_config(directory, text)
+                with self.assertRaises(ReviewStateError):
+                    load_review_config(directory, home=self.home)
+
     def legacy_error(self, repo_text: str, home_text: str | None = None) -> str:
         if home_text is not None:
             self.write_config(self.home, home_text)
@@ -700,6 +796,14 @@ class ReviewConfigTests(unittest.TestCase):
             ReviewConfig.from_snapshot({**config.to_snapshot(), "reviewers": [{"shots": 2}]}, variant="a")
         with self.assertRaises(ReviewStateError):
             ReviewConfig.from_snapshot(config.to_snapshot(), variant="Bad Tag")
+
+    def test_snapshot_keeps_the_mode_with_the_session_and_rejects_unknown_modes(self) -> None:
+        config = ReviewConfig(max_passes=6, mode="report")
+
+        self.assertNotIn("mode", config.to_snapshot())
+        self.assertEqual(ReviewConfig.from_snapshot(config.to_snapshot(), variant="default", mode="report"), config)
+        with self.assertRaisesRegex(ReviewStateError, "invalid session mode"):
+            ReviewConfig.from_snapshot(config.to_snapshot(), variant="default", mode="audit")
 
 
 if __name__ == "__main__":
