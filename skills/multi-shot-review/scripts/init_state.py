@@ -7,6 +7,7 @@ import argparse
 import sys
 from pathlib import Path
 
+from review_config import BARRIER_MODE, MODES
 from review_state import ReviewStateError, init_review_state
 
 
@@ -40,6 +41,12 @@ def main() -> int:
             "Use only on explicit user request."
         ),
     )
+    parser.add_argument(
+        "--mode",
+        choices=MODES,
+        default=BARRIER_MODE,
+        help="Session mode. A report session uses the [report] config settings. Defaults to barrier.",
+    )
     parser.add_argument("--config-file", type=Path, help="Use only this config; bypass the live config chain.")
     args = parser.parse_args()
     if (args.task is not None) == (args.task_file is not None):
@@ -61,6 +68,7 @@ def main() -> int:
             target=review_target,
             variant=args.variant,
             config_file=args.config_file,
+            mode=args.mode,
         )
     except (OSError, ReviewStateError) as exc:
         parser.error(str(exc))

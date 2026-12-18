@@ -136,6 +136,49 @@ Main settings merge down the chain as usual. The nearest config that has `[varia
 The session stores the tag as `session.variant`. The tag is `default` when there are no variants.
 Review Markdown frontmatter and the run summary JSON also include `variant`.
 
+### Report mode
+
+A Report session reviews a target that you do not fix, for example the merge request of a
+different person. Use the `[report]` table to give a Report session stronger settings. For example,
+use stronger reviewer lanes, more shots, or a stronger classifier. Barrier sessions do not use
+`[report]`.
+
+```toml
+[[reviewers]]
+harness = "codex"
+
+[[report.reviewers]]
+harness = "codex"
+shots = 3
+
+[report.classifier]
+harness = "claude-code"
+```
+
+- `[report]`: a Report body. It accepts the same settings as the main config, with the same
+  validation. Profile tables and the `[[report.reviewers]]` list stay atomic.
+- Each config of the chain can have a `[report]` table. A `--config-file` config can have one too.
+- A `[report]` table in a variant body is rejected.
+
+The merge order is:
+
+1. Merge the main settings of all configs down the chain.
+2. Merge the `[report]` tables of all configs down the chain.
+3. Apply the result of step 2 over the result of step 1.
+
+Thus, a `[report]` setting in any config replaces the main setting of every config.
+`[[report.reviewers]]` replaces the full lane list. With no `[report]` table in the chain, a Report
+session gets the same config snapshot as a Barrier session.
+
+`init_state.py --mode report` starts a Report session. The default mode is `barrier`. The session
+keeps the merged `[report]` settings in its config snapshot, so all waves of the session use them.
+A Report session does not draw a variant. Its tag is always `default`. `--variant` with
+`--mode report` fails.
+
+The session stores the mode as `session.mode`. A session without `session.mode` is a Barrier
+session. Review Markdown frontmatter and the run summary JSON also include `mode`.
+`multi-shot-review-eval` ignores Report sessions, because Report sessions do not reject findings.
+
 ## Passes, lanes, shots, and the judge
 
 ### Classification
@@ -506,7 +549,7 @@ Execution selections are durable:
 - Every run snapshots its lane: all six fields and the lane label. Later configuration or
   slice-definition changes do not alter prior run identity.
 - Successful review Markdown artifacts include matching YAML frontmatter, with the session
-  `variant` first.
+  `variant` and `mode` first.
 - Classifier attempts store only harness/model/reasoning, timestamps, status, and exit code.
 
 Harness sources are `slice-override`, `configured-default`, or `built-in-default`. Model and

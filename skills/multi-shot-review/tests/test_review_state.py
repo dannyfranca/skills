@@ -2711,7 +2711,7 @@ class RunnerTests(unittest.TestCase):
         self.assertIsNone(run["reasoning"])
         self.assertEqual(run["reasoning_source"], "harness-default")
         artifact = Path(run["output_file"]).read_text(encoding="utf-8")
-        self.assertTrue(artifact.startswith('---\nvariant: "default"\nlane: "codex"\nharness: "codex"\n'))
+        self.assertTrue(artifact.startswith('---\nvariant: "default"\nmode: "barrier"\nlane: "codex"\nharness: "codex"\n'))
         self.assertIn(
             'model_source: "harness-default"\n'
             "reasoning: null\n"
@@ -3133,6 +3133,55 @@ class CliTests(unittest.TestCase):
         state = ReviewState.load(review_dir)
         self.assertIn("api", state.data["slices"])
         self.assertEqual(Path(state.data["slices"]["api"]["cwd"]), self.root.resolve())
+
+    def init_session(self, *args: str) -> subprocess.CompletedProcess[str]:
+        return self.run_cli(
+            str(SCRIPTS / "init_state.py"), "--root", str(self.root), "--task", "Review the MR.", *args
+        )
+
+    def test_init_mode_pins_the_report_overlay_and_skips_the_variant_draw(self) -> None:
+        agents = self.root / ".agents"
+        agents.mkdir()
+        (agents / "multi-shot-review.toml").write_text(
+            "max_passes = 2\n[variants]\ndefault = 0\na = 1\n[variant.a]\nmax_passes = 5\n"
+            "[report]\nmax_passes = 6\n",
+            encoding="utf-8",
+        )
+
+        report = self.init_session("--mode", "report")
+        barrier = self.init_session()
+
+        self.assertEqual(report.returncode, 0, report.stderr)
+        self.assertEqual(barrier.returncode, 0, barrier.stderr)
+        sessions = {
+            name: ReviewState.load(Path(proc.stdout.strip())).data["session"]
+            for name, proc in (("report", report), ("barrier", barrier))
+        }
+        self.assertEqual(
+            [(s["mode"], s["variant"], s["config"]["max_passes"]) for s in sessions.values()],
+            [("report", "default", 6), ("barrier", "a", 5)],
+        )
+
+    def test_init_mode_applies_the_report_overlay_of_an_explicit_config_file(self) -> None:
+        explicit = Path(self.tmp.name) / "arm.toml"
+        explicit.write_text(
+            "max_passes = 2\n[variant.a]\nmax_passes = 5\n[report]\nmax_passes = 6\n", encoding="utf-8"
+        )
+
+        proc = self.init_session("--mode", "report", "--config-file", str(explicit))
+
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        session = ReviewState.load(Path(proc.stdout.strip())).data["session"]
+        self.assertEqual(
+            (session["mode"], session["variant"], session["config"]["max_passes"]), ("report", "default", 6)
+        )
+
+    def test_init_rejects_a_variant_in_report_mode(self) -> None:
+        proc = self.init_session("--mode", "report", "--variant", "default")
+
+        self.assertEqual(proc.returncode, 2)
+        self.assertIn("report mode does not use config variants", proc.stderr)
+        self.assertFalse((Path(self.tmp.name) / ".reviews").exists())
 
     def test_add_slice_uses_config_defaults_and_allows_explicit_choices(self) -> None:
         agents = self.root / ".agents"
@@ -5461,7 +5510,7 @@ class ReviewerLaneTests(unittest.TestCase):
         by_lane = {run["lane"]: run for run in self.runs()}
         self.assertEqual((by_lane["codex:b"]["model"], by_lane["codex:b"]["model_source"]), ("b", "slice-override"))
         artifact = Path(by_lane["codex:b"]["output_file"]).read_text(encoding="utf-8")
-        self.assertTrue(artifact.startswith('---\nvariant: "default"\nlane: "codex:b"\n'))
+        self.assertTrue(artifact.startswith('---\nvariant: "default"\nmode: "barrier"\nlane: "codex:b"\n'))
         events = ReviewState.load(self.review_dir).data["history"]
         self.assertEqual({e["lane"] for e in events if e["event"] in {"run_reserved", "run_completed"}},
                          {"codex:a", "codex:b"})
@@ -5949,6 +5998,44 @@ class VariantSessionTests(unittest.TestCase):
         artifact = (review_dir / summary["out"][0]["f"].split(f"{review_dir.name}/", 1)[1])
         self.assertTrue(artifact.read_text(encoding="utf-8").startswith('---\nvariant: "b"\n'))
 
+    def test_mode_is_recorded_in_artifacts_and_summary(self) -> None:
+        report_dir = init_review_state(self.root, "Review it.", mode="report")
+        barrier_dir = init_review_state(self.root, "Review it.", variant="b")
+        frontmatter = {}
+        for review_dir in (report_dir, barrier_dir):
+            self.add_slice_from_cli(review_dir, "api")
+            rc, summary = run_reviews(
+                review_dir, command_runner=_writes_review_result([_finding()]), stdout=io.StringIO()
+            )
+            self.assertEqual(rc, 0)
+            artifact = review_dir / summary["out"][0]["f"].split(f"{review_dir.name}/", 1)[1]
+            frontmatter[summary["mode"]] = artifact.read_text(encoding="utf-8").split("\nlane:", 1)[0]
+
+        self.assertEqual(
+            frontmatter,
+            {
+                "report": '---\nvariant: "default"\nmode: "report"',
+                "barrier": '---\nvariant: "b"\nmode: "barrier"',
+            },
+        )
+
+    def test_report_mode_is_recorded_in_failed_artifacts_and_idle_summaries(self) -> None:
+        failing_dir = init_review_state(self.root, "Review it.", mode="report")
+        idle_dir = init_review_state(self.root, "Review it.", mode="report")
+        self.add_slice_from_cli(failing_dir, "api")
+
+        _, failed = run_reviews(failing_dir, command_runner=_writes("not json"), stdout=io.StringIO())
+        _, idle_run = run_reviews(idle_dir, command_runner=_writes_review_result([]), stdout=io.StringIO())
+        _, idle_await = await_reviews(idle_dir, stdout=io.StringIO())
+
+        run = ReviewState.load(failing_dir).data["slices"]["api"]["runs"][0]
+        artifact = Path(run["output_file"]).read_text(encoding="utf-8")
+        self.assertEqual(run["status"], "failed")
+        self.assertTrue(artifact.startswith('---\nvariant: "default"\nmode: "report"\n'))
+        self.assertEqual(
+            [summary["mode"] for summary in (failed, idle_run, idle_await)], ["report", "report", "report"]
+        )
+
     def test_unknown_forced_variant_fails_before_creating_a_session(self) -> None:
         sessions_before = sorted((Path.home() / ".reviews").rglob("_state.json"))
 
@@ -5965,6 +6052,25 @@ class VariantSessionTests(unittest.TestCase):
         state_path.write_text(json.dumps(data), encoding="utf-8")
 
         with self.assertRaisesRegex(ReviewStateError, "invalid session variant"):
+            ReviewState.load(review_dir)
+
+    def test_session_without_a_mode_loads_as_barrier(self) -> None:
+        review_dir = init_review_state(self.root, "Review it.")
+        state_path = review_dir / "_state.json"
+        data = json.loads(state_path.read_text(encoding="utf-8"))
+        del data["session"]["mode"]
+        state_path.write_text(json.dumps(data), encoding="utf-8")
+
+        self.assertEqual(ReviewState.load(review_dir).config.mode, "barrier")
+
+    def test_state_with_an_invalid_session_mode_is_rejected(self) -> None:
+        review_dir = init_review_state(self.root, "Review it.")
+        state_path = review_dir / "_state.json"
+        data = json.loads(state_path.read_text(encoding="utf-8"))
+        data["session"]["mode"] = None
+        state_path.write_text(json.dumps(data), encoding="utf-8")
+
+        with self.assertRaisesRegex(ReviewStateError, "invalid session mode"):
             ReviewState.load(review_dir)
 
 

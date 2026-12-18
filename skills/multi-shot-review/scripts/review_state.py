@@ -299,17 +299,19 @@ def init_review_state(
     target: dict[str, str] | None = None,
     variant: str | None = None,
     config_file: Path | None = None,
+    mode: str | None = None,
 ) -> Path:
-    from review_config import load_review_config, load_explicit_review_config
+    from review_config import BARRIER_MODE, load_review_config, load_explicit_review_config
 
     task = _require_non_empty_text(task, "task")
     if not root.is_dir():
         raise ReviewStateError(f"review root is not a directory: {root}")
     root = repo_root(root)
-    # The session pins its variant and settings at creation, so config edits and later draws
-    # never change a running session.
-    config = (load_review_config(root, variant=variant) if config_file is None
-              else load_explicit_review_config(config_file, variant=variant))
+    # The session pins its mode, variant, and settings at creation, so config edits and later
+    # draws never change a running session.
+    mode = mode or BARRIER_MODE
+    config = (load_review_config(root, variant=variant, mode=mode) if config_file is None
+              else load_explicit_review_config(config_file, variant=variant, mode=mode))
     # Session files inside the repository would appear as changes of the review target itself.
     if config.review_root.resolve().is_relative_to(root):
         raise ReviewStateError(f"review_root must be outside the repository under review: {config.review_root}")
@@ -842,6 +844,7 @@ class ReviewState:
                 "target": target,
                 "target_size": measure_target_size(root, target),
                 "variant": config.variant,
+                "mode": config.mode,
             },
             "classifications": [],
             "slices": {},
@@ -853,12 +856,17 @@ class ReviewState:
 
     @property
     def config(self) -> "ReviewConfig":
-        """Settings pinned at session creation, with the variant they came from."""
+        """Settings pinned at session creation, with the variant and mode they came from."""
 
-        from review_config import ReviewConfig
+        from review_config import BARRIER_MODE, ReviewConfig
 
         session = self.data["session"]
-        return ReviewConfig.from_snapshot(session.get("config"), variant=session.get("variant"))
+        # Sessions created before Report mode had a config were all Barrier sessions.
+        return ReviewConfig.from_snapshot(
+            session.get("config"),
+            variant=session.get("variant"),
+            mode=session.get("mode", BARRIER_MODE),
+        )
 
     @classmethod
     def load(cls, review_dir: Path) -> "ReviewState":
@@ -1600,6 +1608,7 @@ class ReviewState:
         if self._has_running_runs():
             self._refresh_completed()
             return reservations
+        session_mode = self.config.mode
         for name in sorted(self.data["slices"]):
             item = self.data["slices"][name]
             if not self._slice_wants_wave(item):
@@ -1690,6 +1699,7 @@ class ReviewState:
                                 json.dumps(self.data["session"]["target"])
                             ),
                             "session_variant": self.data["session"]["variant"],
+                            "session_mode": session_mode,
                             **profile,
                             "pass": pass_number,
                             "lane": lane["label"],
@@ -2495,6 +2505,7 @@ class ReviewState:
         return render_review_markdown(
             run.get("findings") or [],
             variant=self.data["session"]["variant"],
+            mode=self.config.mode,
             harness=run["harness"],
             harness_source=run["harness_source"],
             model=run.get("model"),
@@ -3431,6 +3442,7 @@ def _write_failure_review_artifact(
             render_review_failure_markdown(
                 error,
                 variant=reservation.slice_data["session_variant"],
+                mode=reservation.slice_data["session_mode"],
                 harness=reservation.slice_data.get("harness", "codex"),
                 harness_source=reservation.slice_data.get(
                     "harness_source", "built-in-default"
@@ -3473,6 +3485,7 @@ def _summary(
     out_records: list[dict[str, Any]],
     err_records: list[dict[str, Any]] | None,
     variant: str,
+    mode: str,
     judge_records: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     ordered_errors = (
@@ -3492,6 +3505,7 @@ def _summary(
         "state": _relative_path(review_dir / "_state.json"),
         "v": 1,
         "variant": variant,
+        "mode": mode,
     }
 
 
@@ -3695,6 +3709,7 @@ def await_reviews(
     review_dir = review_dir.resolve()
     with ReviewState.locked(review_dir) as state:
         variant = state.data["session"]["variant"]
+        mode = state.config.mode
         run_ids = _running_run_ids(state)
         state._recover_stale_running_runs()
         state._refresh_completed()
@@ -3717,6 +3732,7 @@ def await_reviews(
         out_records=out_records,
         err_records=err_records,
         variant=variant,
+        mode=mode,
     )
     if stdout_json:
         stdout.write(compact_summary_json(summary, pretty=pretty_json) + "\n")
@@ -4070,6 +4086,7 @@ def run_reviews(
             out_records=out_records,
             err_records=err_records,
             variant=config.variant,
+            mode=config.mode,
             judge_records=judge_records,
         )
         _emit_summary(
@@ -4163,6 +4180,7 @@ def run_reviews(
         out_records=out_records,
         err_records=err_records,
         variant=config.variant,
+        mode=config.mode,
         judge_records=judge_records,
     )
     _emit_summary(

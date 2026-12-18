@@ -30,6 +30,11 @@ DEFAULT_MAX_PARALLEL = MAX_PARALLEL_AUTO
 # for one such command per child.
 AUTO_MEMORY_PER_CHILD = 2 * 1024**3
 DEFAULT_VARIANT = "default"
+BARRIER_MODE = "barrier"
+# A Report session reviews code that someone else will fix, so it may want stronger reviewers
+# than the Barrier loop that gates the agent's own changes.
+REPORT_MODE = "report"
+MODES = (BARRIER_MODE, REPORT_MODE)
 _SETTING_KEYS = {
     "review_file",
     "global_review_addendum",
@@ -43,9 +48,10 @@ _SETTING_KEYS = {
     "deduper",
 }
 _EXPERIMENT_KEYS = {"variants", "variant"}
+_REPORT_KEY = "report"
 # multi-shot-review-eval shares this config chain and owns the [eval] table.
 _EVAL_KEYS = {"eval"}
-_SUPPORTED_KEYS = _SETTING_KEYS | _EXPERIMENT_KEYS | _EVAL_KEYS
+_SUPPORTED_KEYS = _SETTING_KEYS | _EXPERIMENT_KEYS | _EVAL_KEYS | {_REPORT_KEY}
 _PROFILE_KEYS = {"harness", "model", "reasoning"}
 _PROFILE_SETTINGS = {"classifier", "slice_default", "judge"}
 _REVIEW_BASENAME_SETTINGS = {"review_file", "global_review_addendum"}
@@ -57,7 +63,7 @@ _LANE_KEYS = _PROFILE_KEYS | _LANE_STRING_KEYS | _LANE_POSITIVE_INT_KEYS | _LANE
 _OPTIONAL_LANE_KEYS = {"model", "reasoning", "name", "passes"}
 _REVIEW_FILE_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 VARIANT_TAG_RE = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
-_SESSION_OWNED_FIELDS = {"variant", "review_root"}
+_SESSION_OWNED_FIELDS = {"variant", "mode", "review_root"}
 
 
 @dataclass(frozen=True)
@@ -95,6 +101,7 @@ class ReviewConfig:
     # None keeps the default dedupe model on the classifier profile; False disables it.
     deduper: HarnessProfile | bool | None = None
     variant: str = DEFAULT_VARIANT
+    mode: str = BARRIER_MODE
 
     @property
     def judge_profile(self) -> HarnessProfile | None:
@@ -113,7 +120,7 @@ class ReviewConfig:
         return self.deduper if isinstance(self.deduper, HarnessProfile) else self.classifier
 
     def to_snapshot(self) -> dict[str, Any]:
-        """Effective settings without the variant tag, which the session stores on its own."""
+        """Effective settings without the variant tag and mode, which the session stores on its own."""
 
         snapshot: dict[str, Any] = {}
         for config_field in fields(self):
@@ -130,7 +137,7 @@ class ReviewConfig:
         return snapshot
 
     @classmethod
-    def from_snapshot(cls, snapshot: Any, *, variant: Any) -> "ReviewConfig":
+    def from_snapshot(cls, snapshot: Any, *, variant: Any, mode: Any = BARRIER_MODE) -> "ReviewConfig":
         """Rebuild the session config with the same validation as a config file."""
 
         owner = "session config snapshot"
@@ -150,6 +157,8 @@ class ReviewConfig:
             raise ReviewStateError(f"invalid {owner}")
         if not isinstance(variant, str) or not VARIANT_TAG_RE.fullmatch(variant):
             raise ReviewStateError(f"invalid session variant: {variant!r}")
+        if mode not in MODES:
+            raise ReviewStateError(f"invalid session mode: {mode!r}")
         settings = {
             key: (
                 _without_nulls(value)
@@ -161,7 +170,7 @@ class ReviewConfig:
             for key, value in snapshot.items()
             if value is not None
         }
-        return cls(**_validate_settings(owner, settings), variant=variant)
+        return cls(**_validate_settings(owner, settings), variant=variant, mode=mode)
 
 
 def _without_nulls(value: Any) -> Any:
@@ -228,43 +237,72 @@ def load_review_config(
     home: Path | None = None,
     variant: str | None = None,
     rng: random.Random | None = None,
+    mode: str = BARRIER_MODE,
 ) -> ReviewConfig:
-    """Merge `.agents/multi-shot-review.toml` files, nearer values winning, then apply one variant.
+    """Merge `.agents/multi-shot-review.toml` files, nearer values winning, then apply one overlay.
 
-    Without `variant`, the tag comes from a weighted draw. The nearest file that declares an
-    experiment owns all of it, so a repository experiment never mixes with a parent one.
+    A Barrier session applies one variant. Without `variant`, the tag comes from a weighted draw.
+    The nearest file that declares an experiment owns all of it, so a repository experiment never
+    mixes with a parent one. A Report session applies the `[report]` tables of the chain instead.
     """
 
     root = root.resolve()
     home = (Path.home() if home is None else home).resolve()
     merged: dict[str, Any] = {}
+    report: dict[str, Any] = {}
     experiment = _NO_EXPERIMENT
     legacy = _LegacyShots()
     for path in _config_chain(root, home):
-        settings, file_experiment, file_legacy = _load_config_file(path)
-        merged.update(settings)
-        legacy.add(path, file_legacy, owns_experiment=file_experiment is not None)
-        if file_experiment is not None:
-            experiment = file_experiment
+        config_file = _load_config_file(path)
+        merged.update(config_file.settings)
+        report.update(config_file.report)
+        legacy.add(path, config_file.legacy, owns_experiment=config_file.experiment is not None)
+        if config_file.experiment is not None:
+            experiment = config_file.experiment
     legacy.reject(merged, experiment)
+    if mode == REPORT_MODE:
+        return _report_config(merged, report, variant)
     tag = experiment.draw(rng or random.Random()) if variant is None else experiment.require(variant)
     merged.update(experiment.bodies.get(tag, {}))
     return ReviewConfig(**merged, variant=tag)
 
 
-def load_explicit_review_config(path: Path, *, variant: str | None = None) -> ReviewConfig:
-    settings, experiment, file_legacy = _load_config_file(path)
+def load_explicit_review_config(
+    path: Path, *, variant: str | None = None, mode: str = BARRIER_MODE
+) -> ReviewConfig:
+    config_file = _load_config_file(path)
     if not path.is_file():
         raise ReviewStateError(f"explicit review config is not a file: {path}")
+    settings = config_file.settings
+    experiment = config_file.experiment or _NO_EXPERIMENT
     legacy = _LegacyShots()
-    legacy.add(path, file_legacy, owns_experiment=experiment is not None)
-    legacy.reject(settings, experiment or _NO_EXPERIMENT)
-    experiment = experiment or _NO_EXPERIMENT
+    legacy.add(path, config_file.legacy, owns_experiment=config_file.experiment is not None)
+    legacy.reject(settings, experiment)
+    if mode == REPORT_MODE:
+        return _report_config(settings, config_file.report, variant)
     if variant is None and experiment != _NO_EXPERIMENT:
         raise ReviewStateError("explicit experiment config requires a variant")
     tag = experiment.require(variant or DEFAULT_VARIANT)
     settings.update(experiment.bodies.get(tag, {}))
     return ReviewConfig(**settings, variant=tag)
+
+
+def _report_config(
+    settings: dict[str, Any], report: dict[str, Any], variant: str | None
+) -> ReviewConfig:
+    # A variant experiment compares Barrier loops; Report sessions never reject findings, so
+    # they cannot take part in it.
+    if variant is not None:
+        raise ReviewStateError("report mode does not use config variants; remove the variant")
+    return ReviewConfig(**{**settings, **report}, mode=REPORT_MODE)
+
+
+@dataclass(frozen=True)
+class _ConfigFile:
+    settings: dict[str, Any] = field(default_factory=dict)
+    experiment: "_Experiment | None" = None
+    legacy: dict[str, dict[str, Any]] = field(default_factory=dict)
+    report: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -325,11 +363,9 @@ def load_reviewers_file(path: Path) -> tuple[ReviewerLane, ...]:
     return lanes
 
 
-def _load_config_file(
-    path: Path,
-) -> tuple[dict[str, Any], _Experiment | None, dict[str, dict[str, Any]]]:
+def _load_config_file(path: Path) -> _ConfigFile:
     if not path.exists():
-        return {}, None, {}
+        return _ConfigFile()
     if not path.is_file():
         raise ReviewStateError(f"review config is not a file: {path}")
     try:
@@ -351,9 +387,13 @@ def _load_config_file(
         names = ", ".join(sorted(unknown))
         raise ReviewStateError(f"unsupported review config setting(s) in {path}: {names}")
     settings = _validate_settings(path, {k: v for k, v in data.items() if k in _SETTING_KEYS})
-    if not _EXPERIMENT_KEYS & set(data):
-        return settings, None, legacy
-    return settings, _validate_experiment(path, data.get("variants"), data.get("variant")), legacy
+    report = _validate_overlay(path, _REPORT_KEY, data[_REPORT_KEY]) if _REPORT_KEY in data else {}
+    experiment = (
+        _validate_experiment(path, data.get("variants"), data.get("variant"))
+        if _EXPERIMENT_KEYS & set(data)
+        else None
+    )
+    return _ConfigFile(settings=settings, experiment=experiment, legacy=legacy, report=report)
 
 
 def _validate_experiment(path: Path | str, weights: Any, bodies: Any) -> _Experiment:
@@ -384,15 +424,7 @@ def _validate_experiment(path: Path | str, weights: Any, bodies: Any) -> _Experi
             )
     validated_bodies: dict[str, dict[str, Any]] = {}
     for tag, body in bodies.items():
-        if not isinstance(body, dict):
-            raise ReviewStateError(f"review config variant.{tag} must be a TOML table: {path}")
-        unknown = set(body) - _SETTING_KEYS
-        if unknown:
-            names = ", ".join(sorted(unknown))
-            raise ReviewStateError(
-                f"unsupported review config variant.{tag} setting(s) in {path}: {names}"
-            )
-        validated_bodies[tag] = _validate_settings(path, body)
+        validated_bodies[tag] = _validate_overlay(path, f"variant.{tag}", body)
     # The default and every declared body join the draw at weight 1 unless weighted explicitly,
     # so an equal split needs no [variants] table at all.
     experiment = _Experiment(
@@ -402,6 +434,16 @@ def _validate_experiment(path: Path | str, weights: Any, bodies: Any) -> _Experi
     if sum(experiment.weights.values()) == 0:
         raise ReviewStateError(f"review config variant weights must not all be zero: {path}")
     return experiment
+
+
+def _validate_overlay(path: Path | str, owner: str, body: Any) -> dict[str, Any]:
+    if not isinstance(body, dict):
+        raise ReviewStateError(f"review config {owner} must be a TOML table: {path}")
+    unknown = set(body) - _SETTING_KEYS
+    if unknown:
+        names = ", ".join(sorted(unknown))
+        raise ReviewStateError(f"unsupported review config {owner} setting(s) in {path}: {names}")
+    return _validate_settings(path, body)
 
 
 def _pop_legacy_shot_settings(path: Path, data: dict[str, Any], *, prefix: str) -> dict[str, Any]:

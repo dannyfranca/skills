@@ -108,7 +108,7 @@ class AutoDuplicateTests(unittest.TestCase):
     def render(self, finding: dict) -> str:
         return render_review_markdown(
             [validate_stored_finding(finding)],
-            variant="default", harness="codex", harness_source="built-in-default", model=None,
+            variant="default", mode="barrier", harness="codex", harness_source="built-in-default", model=None,
             model_source="harness-default", reasoning=None, reasoning_source="harness-default",
         )
 
@@ -133,7 +133,7 @@ class AutoDuplicateTests(unittest.TestCase):
         kept = {**_duplicate(), "id": "f_canonica", "status": "open", "resolution": None}
         markdown = render_review_markdown(
             [validate_stored_finding(kept)],
-            variant="default", harness="codex", harness_source="built-in-default", model=None,
+            variant="default", mode="barrier", harness="codex", harness_source="built-in-default", model=None,
             model_source="harness-default", reasoning=None, reasoning_source="harness-default",
             reported_by={"f_canonica": ["codex:a", "codex:b"]},
         )

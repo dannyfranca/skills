@@ -17,6 +17,8 @@ SESSION_DIR_RE = re.compile(r"^\d{8}-\d{4}-[0-9a-z]+$")
 STATE_FILE = "_state.json"
 __all__ = ["Session", "Target", "TargetKind", "load_session", "load_sessions"]
 DEFAULT_VARIANT = "default"
+# Report sessions never reject findings, so they would inflate the kept counts of every arm.
+REPORT_MODE = "report"
 
 
 @dataclass(frozen=True)
@@ -45,7 +47,9 @@ class Session:
 
 
 def load_sessions(review_root: Path) -> list[Session]:
-    """Every readable session under `<root>/<repository>/<session>`; unreadable ones are skipped.
+    """Every readable Barrier session under `<root>/<repository>/<session>`.
+
+    Unreadable sessions and Report sessions are skipped.
 
     The review state writer names a repository `owner/repo` when it has a hosted remote and `repo` otherwise.
     """
@@ -56,7 +60,7 @@ def load_sessions(review_root: Path) -> list[Session]:
         if not SESSION_DIR_RE.fullmatch(state_path.parent.name):
             continue
         session = _read_session(review_root, state_path.parent)
-        if session is not None:
+        if session is not None and session.state["session"].get("mode") != REPORT_MODE:
             sessions.append(session)
     return sessions
 
