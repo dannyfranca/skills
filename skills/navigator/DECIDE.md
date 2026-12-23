@@ -26,7 +26,7 @@ The user changes the plan on few questions, and the question alone does not tell
 **Reserved**: the user decides. When you cannot tell whether a question is in one of these classes, it is.
 
 1. **Scope**: the answer changes the Goal, the Non-goals, the Outcome or the Done signal of a node, or it adds or removes a capability.
-2. **Listed**: the charter lists the decision as reserved.
+2. **Listed**: the charter lists the decision as reserved, and its answer changes what the plan builds. When the build is the same with each answer (an amount, a text, an approval), it is a session decision of the kind `stakes`: take your recommendation as a configurable default or a draft, and make the approval of the user a go-live step, before anything is spent, sent, or published.
 
 **Session**: all other questions. Take your own recommendation, and record its **kind**: the kind tells whether the wave review flags the decision for the user. Take the first kind that applies:
 

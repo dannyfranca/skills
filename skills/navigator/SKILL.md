@@ -11,7 +11,7 @@ Navigator adds no planning method. `atlas` charts the initiative as nodes, and `
 ## Words
 
 - **Charter**: what the user settled at the kickoff. It is the Goal, the Non-goals, and the `## Charter` section of the atlas file.
-- **Tier**: who decides a question. A **reserved** decision changes the scope of the plan, or the charter lists it, and it belongs to the user. All others belong to the session, which takes its own recommendation.
+- **Tier**: who decides a question. A **reserved** decision changes the scope of the plan, or the charter lists it and it changes the build. It belongs to the user. All others belong to the session, which takes its own recommendation.
 - **Park**: set a decision aside for the user and continue with all work that it does not block.
 - **Memo**: the text that brings one parked decision to the user.
 - **Ledger**: the record on each ticket of who decided what. It tells each session what the user has seen.
