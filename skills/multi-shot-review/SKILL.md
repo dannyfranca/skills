@@ -80,8 +80,11 @@ session-scoped `f_` IDs, and replaces the raw result with generated Markdown. In
 retryable slice failures. Consume only final JSON, finding IDs and Markdown paths in `out`, and
 diagnostics in `err`. Each `out` record names its lane in `ln`, its shot in `sh`, and carries
 `final`. When other runs reported the same finding, `by` maps the kept finding ID to the lane
-labels of all its reports. Treat each finding as a hypothesis and validate it against the code and
-task.
+labels of all its reports.
+
+Before you act on a finding, try to disprove it against the current code and the task. Accept it
+only if you can name the trigger, the safeguard that fails, and the effect. Reject unsupported
+claims, equivalent test cases, and speculative hardening. Zero accepted findings is a valid result.
 
 A dedupe failure returns an `err` record with `"st":"dedupe_failed"` and does not change the
 state of any finding. Handle each finding as usual, and use `dedupe_finding.py` for duplicates that
@@ -104,7 +107,11 @@ To fix findings, initialize a new Barrier session on the same target.
 ### Barrier
 
 Fix validated findings within the task scope and add focused regression tests where they materially
-reduce risk. Push back on the rest: ignore one rejected finding by ID with an immutable reason:
+reduce risk. When a finding is in code that an earlier review fix added, first look for a simpler
+fix that resolves both findings. Before a second fix to the same logic, restate how that logic must
+work.
+
+Push back on the rest: ignore one rejected finding by ID with an immutable reason:
 
 ```bash
 python3 "$SKILL_DIR/scripts/ignore_finding.py" \
