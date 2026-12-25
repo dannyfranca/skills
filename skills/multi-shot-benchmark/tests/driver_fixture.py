@@ -42,6 +42,8 @@ with ReviewState.locked(review_dir) as state:
             else:
                 state.record_judgement('whole', verdict='stop', reason='Only P2 findings remain', profile=profile,
                                        judged_pass=1, definition_version=1)
+                if mode == 'recorded-fix':
+                    state.fix_finding(fid, 'Fixed after judge stop')
     if mode == 'judge-stop':
         for run in state.data['slices']['whole']['runs']:
             for finding in run.get('findings', []):

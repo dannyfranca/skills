@@ -76,6 +76,10 @@ class ExecutionTests(unittest.TestCase):
         self.assertEqual(len(state['attempts']), 2)
         self.assertEqual(state['completion']['review_dir'], before)
 
+    def test_recorded_fix_still_needs_driver_evidence(self):
+        with self.assertRaisesRegex(BenchmarkError, 'Unresolved terminal finding'):
+            run(self.output, PROFILE, command_factory=self.factory('recorded-fix'))
+
     def test_child_failure_retry_and_profile_guard(self):
         with self.assertRaises(BenchmarkError):
             run(self.output, PROFILE, command_factory=self.factory('fail'))
