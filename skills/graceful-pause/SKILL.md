@@ -6,18 +6,18 @@ disable-model-invocation: true
 
 # Graceful Pause
 
-Pause now. Tokens are the scarce resource. CPU and wall-clock time are cheap.
+Pause now. Free this machine without wasting tokens.
 
 For each piece of running work, ask one question: **does a stop now waste tokens that were already spent?**
 
 - **Finish**: an ephemeral session that cannot resume. A stop loses all of its tokens. The main case is `multi-shot-review`: its classifier, review waves, and judges. Standalone `codex exec` or `claude -p` runs are the same.
-- **Stop**: builds, tests, dev servers, and other CPU work. Research. Workflow runs.
-- **Detach**: a job that you can recover by an ID, such as a remote research task. Let it run. Record its ID.
+- **Stop**: builds, tests, dev servers, and other CPU work, including local jobs that a queue or daemon runs. Research. Workflow runs.
+- **Detach**: a job on another machine that you can recover by an ID, such as a remote research task. Let it run. Record its ID.
 
 ## Steps
 
 1. Start no new work that spends tokens.
-2. Stop each stop-class job that you started. Kill background processes by PID. Leave partial edits as they are.
+2. Stop each stop-class job that you started. Cancel queued jobs with their own tool. Kill background processes by PID. Leave partial edits as they are.
 3. Send the path to this file to each subagent that you started. Each subagent applies the same pause to its own work.
 4. Join each finish-class job until it exits. Record where its output is (for a multi-shot review, the `REVIEW_DIR`). Leave the results unread until the resume.
 5. Wait for the pause report of each subagent. Then report in a short list:
@@ -27,4 +27,4 @@ For each piece of running work, ask one question: **does a stop now waste tokens
    - Partial edits: each file.
    - Resume: the next step.
 
-The pause is complete when no process or agent in your tree spends tokens, and your report includes each subagent report. Then stay idle until the user resumes.
+The pause is complete when no process or agent in your tree spends tokens, none of your local jobs is queued or running, and your report includes each subagent report. Then stay idle until the user resumes.
