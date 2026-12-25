@@ -19,7 +19,7 @@ def completion(replay: dict, result: dict, output: Path) -> dict:
     unknown = set(resolutions) - {f['id'] for f in findings}
     if unknown:
         raise BenchmarkError(f'Unknown finding resolution IDs: {sorted(unknown)}')
-    open_findings = [f for f in findings if not f.get('resolution') or f['resolution']['kind'] == 'superseded']
+    open_findings = [f for f in findings if not f.get('resolution') or f['resolution']['kind'] in {'fixed', 'superseded'}]
     for finding in open_findings:
         resolved = resolutions.get(finding['id'])
         if not resolved or resolved.get('outcome') != 'fixed' or not resolved.get('reason') or not resolved.get('evidence'):

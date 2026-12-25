@@ -206,6 +206,8 @@ Each pass gets the finding history of the current slice definition. Each history
 outcome:
 
 - Superseded by a later pass. The reviewer makes sure that the finding is fixed.
+- Fixed. The history shows the note word for word. The reviewer makes sure that the finding is
+  fixed.
 - Rejected. The history shows the reason word for word.
 - Duplicate.
 
@@ -337,7 +339,7 @@ is a clean, read-only session. It gets the full finding history of the slice and
   This applies also when these passes are earlier than the last pass.
 - `stop`: all other conditions.
 
-A superseded finding is a kept finding.
+A fixed or superseded finding is a kept finding.
 
 The runner applies the same rule to the pass history. When the verdict does not agree with the
 rule, the runner records a judge failure. This applies in the two directions.
@@ -346,8 +348,8 @@ The slice stores each verdict. The history also records it. The run summary retu
 `judge` array.
 
 A `stop` verdict completes the slice. The open findings of the last wave return in `out` with
-`"final": true`. The parent fixes or ignores these findings. The parent does not run another wave
-for them.
+`"final": true`. The parent fixes or ignores these findings and records each result. The
+parent does not run another wave for them.
 
 The judge does not filter findings. When the judge fails, the slice does not change. The runner
 reports `"st": "judge_failed"` in `err`. The next run tries the judge again.
@@ -586,12 +588,15 @@ state in `_state.json`, and generates the human-facing Markdown artifact. Raw re
 the durable record.
 
 Record rejected findings individually with `scripts/ignore_finding.py --id ... --reason ...` (or
-`--reason-file`). Record overlap with `scripts/dedupe_finding.py --id ... --canonical-id ...`; the
-canonical finding must still be open. Automatic same-wave duplicates use the same resolution kind
+`--reason-file`). Record fixed findings with `scripts/fix_finding.py --id ... --note ...` (or
+`--note-file`). This is necessary for final findings, because no later pass supersedes them. It is
+optional for earlier findings. A fixed finding does not complete its slice. Record overlap with
+`scripts/dedupe_finding.py --id ... --canonical-id ...`; the canonical finding must still be open,
+so record duplicates before the fix. Automatic same-wave duplicates use the same resolution kind
 with `"auto": true`. Dedupe model duplicates use `"auto": "model"`. A valid follow-up pass supersedes any remaining open findings from earlier
 passes; shots of the same wave never supersede each other. Failed follow-ups leave them active.
 
 When a run becomes terminal, its finding records move to `history/<run-id>.json`; `_state.json`
-keeps one archive reference. Generated Markdown remains beside the run and includes ignored or
-superseded resolutions for human audit. Sessions use state schema version 4; older in-progress
-sessions are intentionally unsupported.
+keeps one archive reference. Generated Markdown remains beside the run and includes fixed,
+ignored, or superseded resolutions for human audit. Sessions use state schema version 4; older
+in-progress sessions are intentionally unsupported.
