@@ -82,8 +82,10 @@ diagnostics in `err`. Each `out` record names its lane in `ln`, its shot in `sh`
 `final`. When other runs reported the same finding, `by` maps the kept finding ID to the lane
 labels of all its reports.
 
-Before you act on a finding, try to disprove it against the current code and the task. Accept it
-only if you can name the trigger, the safeguard that fails, and the effect. Reject unsupported
+Before you act on a finding, try to disprove it against the current code and the task. Accept a
+defect only if you can name the trigger, the safeguard that fails, and the effect. Accept a coverage
+finding only if you can name a realistic regression that the current tests miss. Accept any other
+finding only if you can name the rule it breaks and the concrete improvement. Reject unsupported
 claims, equivalent test cases, and speculative hardening. Zero accepted findings is a valid result.
 
 A dedupe failure returns an `err` record with `"st":"dedupe_failed"` and does not change the
