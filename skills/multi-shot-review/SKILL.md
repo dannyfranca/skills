@@ -133,6 +133,19 @@ python3 "$SKILL_DIR/scripts/dedupe_finding.py" \
   --canonical-id "<open-finding-id>"
 ```
 
+Record a fix with a note:
+
+```bash
+python3 "$SKILL_DIR/scripts/fix_finding.py" \
+  --review-dir "$REVIEW_DIR" \
+  --id "<finding-id>" \
+  --note "<what changed, and the test or path:line that proves it>"
+```
+
+Use `--note-file <path>` for a longer note. Recording is required for each fixed `final` finding,
+because no later pass closes it, and optional for earlier findings. Mark duplicates of a finding
+before you record its fix. Recording a fix does not complete a slice.
+
 Run another wave after fixes. A slice also completes when all findings in its latest wave are
 ignored or deduplicated.
 
@@ -144,13 +157,13 @@ JSON `judge` array lists each verdict with its reason:
   that names a design seam or fix-quality problem. The runner does not validate the reason text.
   Act on the reason before the next wave.
 - `stop`: the slice is complete. Its last-wave findings return in `out` with `"final":true`.
-  Fix or ignore every `final` finding without running another wave for it.
+  Fix or ignore every `final` finding, and record it, without running another wave for it.
 
 A judge failure returns an `err` record with `"st":"judge_failed"` and leaves the slice untouched;
 rerun `run_reviews.py` to retry it. A verdict that contradicts the judge rule, in either direction,
 is also a judge failure. Finish when every non-final finding is fixed or recorded
-terminal, every `final` finding is fixed or ignored, relevant checks pass, and a `run_reviews.py`
-call after your last code change returns `"ok":true` and `"rem":0`.
+terminal, every `final` finding is recorded as fixed or ignored, relevant checks pass, and a
+`run_reviews.py` call after your last code change returns `"ok":true` and `"rem":0`.
 
 ## Joining long runs
 

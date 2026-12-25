@@ -12,7 +12,7 @@ RESULT_SCHEMA_VERSION = 1
 FINDING_ID_ALPHABET = string.ascii_letters + string.digits + "_-"
 FINDING_ID_LENGTH = 8
 SEVERITIES = frozenset({"P0", "P1", "P2", "P3"})
-FINDING_STATUSES = frozenset({"open", "ignored", "superseded"})
+FINDING_STATUSES = frozenset({"open", "fixed", "ignored", "superseded"})
 RESULT_SCHEMA_PATH = Path(__file__).resolve().parents[1] / "references" / "review-result.schema.json"
 JUDGE_SCHEMA_PATH = Path(__file__).resolve().parents[1] / "references" / "judge-verdict.schema.json"
 JUDGE_VERDICTS = frozenset({"continue", "stop"})
@@ -246,6 +246,8 @@ def render_review_markdown(
             else:
                 detail = str(resolution["text"])
             lines.extend(["### Resolution", "", f"Ignored: {detail}", ""])
+        elif finding.get("status") == "fixed" and isinstance(resolution, dict):
+            lines.extend(["### Resolution", "", f"Fixed: {resolution['text']}", ""])
         elif finding.get("status") == "superseded" and isinstance(resolution, dict):
             if "successor_run_id" in resolution:
                 detail = f"run `{resolution['successor_run_id']}`"
@@ -347,7 +349,7 @@ def _validate_resolution(value: Any, *, status: str, owner: str) -> dict[str, An
     if not isinstance(value, dict):
         raise ReviewResultError(f"{owner} terminal status requires a resolution object")
     kind = value.get("kind")
-    if status == "ignored" and kind == "rejected":
+    if (status, kind) in {("ignored", "rejected"), ("fixed", "fixed")}:
         _require_exact_keys(value, {"kind", "text", "at"}, f"{owner} resolution")
         return {
             "kind": kind,

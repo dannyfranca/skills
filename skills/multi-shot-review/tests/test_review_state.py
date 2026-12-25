@@ -2894,6 +2894,7 @@ class CliTests(unittest.TestCase):
             "run_reviews.py",
             "await_reviews.py",
             "ignore_finding.py",
+            "fix_finding.py",
             "dedupe_finding.py",
         ):
             proc = self.run_cli(str(SCRIPTS / script), "--help")
@@ -3516,6 +3517,15 @@ class CliTests(unittest.TestCase):
                 "Legacy.",
             ),
             (
+                "fix_finding.py",
+                "--review-dir",
+                str(review_dir),
+                "--id",
+                "f_12345678",
+                "--note",
+                "Legacy.",
+            ),
+            (
                 "dedupe_finding.py",
                 "--review-dir",
                 str(review_dir),
@@ -3570,20 +3580,19 @@ class CliTests(unittest.TestCase):
 
         bad_review_dir = self.root / "not-a-review-dir"
         bad_review_dir.write_text("", encoding="utf-8")
-        for script in ("run_reviews.py", "await_reviews.py", "ignore_finding.py", "dedupe_finding.py"):
+        finding_args = {
+            "ignore_finding.py": ["--id", "f_missing", "--reason", "Not actionable."],
+            "fix_finding.py": ["--id", "f_missing", "--note", "Fixed."],
+            "dedupe_finding.py": ["--id", "f_missing", "--canonical-id", "f_other"],
+        }
+        for script in ("run_reviews.py", "await_reviews.py", *finding_args):
             proc = self.run_cli(
                 str(SCRIPTS / script),
                 "--review-dir",
                 str(bad_review_dir),
-                *(
-                    ["--id", "f_missing", "--reason", "Not actionable."]
-                    if script == "ignore_finding.py"
-                    else ["--id", "f_missing", "--canonical-id", "f_other"]
-                    if script == "dedupe_finding.py"
-                    else []
-                ),
+                *finding_args.get(script, []),
             )
-            expected_returncode = 2 if script in {"ignore_finding.py", "dedupe_finding.py"} else 1
+            expected_returncode = 2 if script in finding_args else 1
             self.assertEqual(proc.returncode, expected_returncode)
             self.assertIn("error:", proc.stderr)
             self.assertNotIn("Traceback", proc.stderr)
@@ -4384,6 +4393,7 @@ class CliTests(unittest.TestCase):
         self.assertIn("Complete Report mode after consuming the wave for any `rem` value", normalized)
         self.assertIn("### Barrier", text)
         self.assertIn('scripts/ignore_finding.py', text)
+        self.assertIn('scripts/fix_finding.py', text)
         self.assertIn('scripts/dedupe_finding.py', text)
         self.assertIn('references/review-result.schema.json', text)
         self.assertNotIn('report_ignored_findings.py', text)
@@ -4878,6 +4888,71 @@ class ShotsAndJudgeTests(unittest.TestCase):
             state.ignore_finding(finding_id, "Not reachable.")
             state.save()
         self.assertTrue(self.slice()["complete"])
+
+    def fix_only_finding(self, note: str) -> str:
+        finding_id = self.runs()[-1]["findings"][0]["id"]
+        proc = subprocess.run(
+            [
+                sys.executable, str(SCRIPTS / "fix_finding.py"),
+                "--review-dir", str(self.review_dir), "--id", finding_id, "--note", note,
+            ],
+            text=True,
+            capture_output=True,
+            check=False,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        return finding_id
+
+    def test_fixed_finding_needs_a_clean_pass_and_keeps_its_note(self) -> None:
+        self.add_slice("api")
+        self.run_reviews(_writes_review_result([_finding(title="Race in cache")]))
+        self.fix_only_finding("The cache takes the lock.")
+        self.assertFalse(self.slice()["complete"])
+        self.assertIn(
+            "Fixed: The cache takes the lock.",
+            Path(self.runs()[0]["output_file"]).read_text(encoding="utf-8"),
+        )
+        prompts: list[str] = []
+
+        def capture(cmd, cwd, input_text, output_file, slice_data):
+            prompts.append(cmd[-1])
+            _write_review_result(output_file, [])
+            return subprocess.CompletedProcess(cmd, 0, "", "")
+
+        self.run_reviews(capture)
+
+        self.assertIn("fixed by the author: The cache takes the lock.", prompts[0])
+        self.assertTrue(self.slice()["complete"])
+        archive = json.loads(Path(self.runs()[0]["findings_archive"]).read_text(encoding="utf-8"))
+        self.assertEqual(archive["findings"][0]["status"], "fixed")
+        self.assertEqual(archive["findings"][0]["resolution"]["text"], "The cache takes the lock.")
+
+    def test_final_finding_can_be_fixed_after_a_judge_stop(self) -> None:
+        self.add_slice("api")
+        self.run_reviews(_writes_review_result([_finding(severity="P2")]), max_passes=1)
+        self.run_reviews(_judge_aware(_should_not_run, verdict="stop"), max_passes=1)
+
+        finding_id = self.fix_only_finding("The guard covers the empty list.")
+
+        finding = self.runs()[0]["findings"][0]
+        self.assertEqual((finding["id"], finding["status"]), (finding_id, "fixed"))
+        self.assertTrue(self.slice()["complete"])
+        rc, summary = self.run_reviews(_should_not_run, max_passes=1)
+        self.assertEqual((rc, summary["st"], summary["rem"], summary["out"]), (0, "no_work", 0, []))
+        with ReviewState.locked(self.review_dir) as state:
+            with self.assertRaisesRegex(ReviewStateError, "already terminal"):
+                state.ignore_finding(finding_id, "Changed my mind.")
+
+    def test_fixed_p1_still_requires_a_judge_continue(self) -> None:
+        self.add_slice("api")
+        self.run_reviews(_writes_review_result([_finding(severity="P1")]), max_passes=1)
+        self.fix_only_finding("The cache takes the lock.")
+
+        rc, summary = self.run_reviews(_judge_aware(_should_not_run, verdict="stop"), max_passes=1)
+
+        self.assertEqual(rc, 2)
+        self.assertIn("stop contradicts the rule, which requires continue", summary["err"][0]["msg"])
+        self.assertFalse(self.slice()["complete"])
 
     def test_judge_stop_is_allowed_when_the_p1_was_rejected(self) -> None:
         self.add_slice("api")

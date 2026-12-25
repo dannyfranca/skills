@@ -536,6 +536,8 @@ def _finding_outcome(finding: dict[str, Any]) -> str:
     kind = resolution.get("kind")
     if finding.get("status") == "open":
         return "reported in the previous pass and not rejected: verify it was addressed"
+    if kind == "fixed":
+        return f"fixed by the author: {resolution.get('text', '')}"
     if kind == "rejected":
         return f"rejected by the author: {resolution.get('text', '')}"
     if kind == "duplicate":
@@ -2407,14 +2409,25 @@ class ReviewState:
 
     def ignore_finding(self, finding_id: str, reason: str) -> tuple[bool, str]:
         reason = _require_non_empty_text(reason, "ignore reason")
+        self._resolve_finding(finding_id, status="ignored", kind="rejected", text=reason)
+        return True, f"ignored: {finding_id}"
+
+    def fix_finding(self, finding_id: str, note: str) -> tuple[bool, str]:
+        """Record the fix. Only a clean pass or a judge stop completes the slice."""
+
+        note = _require_non_empty_text(note, "fix note")
+        self._resolve_finding(finding_id, status="fixed", kind="fixed", text=note)
+        return True, f"fixed: {finding_id}"
+
+    def _resolve_finding(self, finding_id: str, *, status: str, kind: str, text: str) -> None:
         name, item, run, finding = self._find_active_finding(finding_id)
         item_snapshot = copy.deepcopy(item)
         if finding["status"] != "open":
             raise ReviewStateError(f"finding is already terminal: {finding_id}")
-        finding["status"] = "ignored"
+        finding["status"] = status
         finding["resolution"] = {
-            "kind": "rejected",
-            "text": reason,
+            "kind": kind,
+            "text": text,
             "at": now_iso(),
         }
         try:
@@ -2433,7 +2446,6 @@ class ReviewState:
             self._rollback_artifacts()
             raise
         self._refresh_completed()
-        return True, f"ignored: {finding_id}"
 
     def dedupe_finding(
         self, finding_id: str, canonical_id: str
@@ -2889,8 +2901,8 @@ def build_review_command(slice_data: dict[str, Any], output_file: Path) -> tuple
         memory_prompt = (
             "Earlier passes on this slice reported the findings below. Do not re-report a "
             "rejected finding unless you have new evidence that the rejection reason is wrong. "
-            "Verify that superseded findings were fixed and stay fixed, and report again each one "
-            "that is not fixed. Report new findings and regressions introduced by the fixes.\n"
+            "Verify that superseded and author-fixed findings were fixed and stay fixed, and report again "
+            "each one that is not fixed. Report new findings and regressions introduced by the fixes.\n"
             f"{_finding_history_block(prior_findings)}\n\n"
         )
     prompt = (
@@ -2959,7 +2971,7 @@ def build_judge_command(
         "Finding history for this slice, oldest first:\n"
         f"{history or '- (none)'}\n\n"
         f"Decision rule. The current window is {window}. A kept finding is any finding "
-        "that the author did not reject or mark as a duplicate; a superseded finding is kept. "
+        "that the author did not reject or mark as a duplicate; a fixed or superseded finding is kept. "
         "The runner checks your verdict against this rule and rejects a contradicting verdict.\n"
         "- Return `continue` when the last pass kept any P0 or P1 finding.\n"
         "- Also return `continue` when the same file had a kept P1 finding in any two "
