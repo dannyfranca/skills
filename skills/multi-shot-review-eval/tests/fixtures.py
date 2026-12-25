@@ -36,6 +36,7 @@ def finding(
 ) -> dict[str, Any]:
     status, resolution = {
         "kept": ("superseded", {"kind": "superseded", "successor_run_id": "next", "at": at(0)}),
+        "fixed": ("fixed", {"kind": "fixed", "text": "changed the guard", "at": at(0)}),
         "removed": ("superseded", {"kind": "superseded", "removed": True, "at": at(0)}),
         "rejected": ("ignored", {"kind": "rejected", "text": "not a defect", "at": at(0)}),
         "duplicate": ("ignored", {"kind": "duplicate", "finding_id": "f_other", "at": at(0)}),

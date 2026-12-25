@@ -51,10 +51,12 @@ class Finding:
 
 
 def classify(raw: dict[str, Any]) -> FindingClass:
-    """Superseded findings survived author triage; a removed slice supersedes its findings without that triage."""
+    """Fixed and superseded findings survived author triage; a removed slice supersedes its findings without that triage."""
 
     if raw.get("status") == "open":
         return FindingClass.UNTRIAGED
+    if raw.get("status") == "fixed":
+        return FindingClass.KEPT
     resolution = raw.get("resolution") or {}
     if raw.get("status") == "superseded":
         return FindingClass.REMOVED if resolution.get("removed") else FindingClass.KEPT
@@ -102,7 +104,7 @@ def _finding(
 ) -> Finding:
     finding_class = classify(raw)
     # Removing a slice leaves its superseded findings without the removed mark, yet nobody kept them.
-    if slice_removed and finding_class is FindingClass.KEPT:
+    if slice_removed and raw.get("status") == "superseded":
         finding_class = FindingClass.REMOVED
     return Finding(
         session_id=session.id,

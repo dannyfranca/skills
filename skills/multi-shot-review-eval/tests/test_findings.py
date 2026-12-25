@@ -15,6 +15,7 @@ class ClassifyTests(unittest.TestCase):
     def test_outcomes_map_to_classes(self) -> None:
         expected = {
             "kept": FindingClass.KEPT,
+            "fixed": FindingClass.KEPT,
             "removed": FindingClass.REMOVED,
             "rejected": FindingClass.REJECTED,
             "duplicate": FindingClass.DUPLICATE,
@@ -117,7 +118,9 @@ class SessionFindingsTests(unittest.TestCase):
                 "20261001-0000-ffffffff",
                 slices={
                     "gone": slice_(
-                        run("r1", 1, findings=[finding("f1", "P1"), finding("f2", outcome="rejected")]),
+                        run("r1", 1, findings=[
+                            finding("f1", "P1"), finding("f2", outcome="rejected"), finding("f4", outcome="fixed"),
+                        ]),
                         removed=True,
                     ),
                     "core": slice_(run("r2", 1, findings=[finding("f3", "P1")])),
@@ -125,7 +128,13 @@ class SessionFindingsTests(unittest.TestCase):
             )
             found = {item.finding_id: item.finding_class for item in session_findings(load_sessions(Path(tmp))[0])}
         self.assertEqual(
-            found, {"f1": FindingClass.REMOVED, "f2": FindingClass.REJECTED, "f3": FindingClass.KEPT}
+            found,
+            {
+                "f1": FindingClass.REMOVED,
+                "f2": FindingClass.REJECTED,
+                "f3": FindingClass.KEPT,
+                "f4": FindingClass.KEPT,
+            },
         )
 
 
